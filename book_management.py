@@ -1,0 +1,621 @@
+import tkinter as tk
+from tkinter import messagebox, ttk
+
+# =====================================
+# REGISTER BOOK
+# =====================================
+
+def show_register_book(shared):
+    content = shared["content"]
+    clear_content = shared["clear_content"]
+    page_header = shared["page_header"]
+    data_manager = shared["data_manager"]
+    styled_button = shared["styled_button"]
+
+    BG = shared["BG"]
+    CARD = shared["CARD"]
+    BORDER = shared["BORDER"]
+    SIDEBAR = shared["SIDEBAR"]
+    CARD_TITLE_FONT = shared["CARD_TITLE_FONT"]
+    SUBTEXT = shared["SUBTEXT"]
+    SMALL_FONT = shared["SMALL_FONT"]
+    TEXT = shared["TEXT"]
+    FIELD_BG = shared["FIELD_BG"]
+    FONT = shared["FONT"]
+    PRIMARY = shared["PRIMARY"]
+    BROWN = shared["BROWN"]
+
+    
+    clear_content()
+
+    page_header(
+        "Book Registration",
+        "Register, update, delete, search and display book records."
+    )
+
+    books = data_manager.read_books()
+
+    main_frame = tk.Frame(content, bg=BG)
+    main_frame.pack(fill="both", expand=True)
+
+    # LEFT: BOOK FORM
+    form_frame = tk.Frame(
+        main_frame,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1,
+        width=310
+    )
+    form_frame.pack(side="left", fill="y", padx=(0, 18))
+    form_frame.pack_propagate(False)
+
+    tk.Label(
+        form_frame,
+        text="📚  Book Information",
+        bg=CARD,
+        fg=SIDEBAR,
+        font=CARD_TITLE_FONT
+    ).pack(anchor="w", padx=20, pady=(16, 3))
+
+    tk.Label(
+        form_frame,
+        text="Enter book details below.",
+        bg=CARD,
+        fg=SUBTEXT,
+        font=SMALL_FONT
+    ).pack(anchor="w", padx=20, pady=(0, 10))
+
+    # VARIABLES
+    book_id_var = tk.StringVar()
+    title_var = tk.StringVar()
+    author_var = tk.StringVar()
+    category_var = tk.StringVar()
+    quantity_var = tk.StringVar()
+    search_var = tk.StringVar()
+
+    sort_by_var = tk.StringVar(value="Book ID")
+    order_var = tk.StringVar(value="Ascending")
+
+    def create_field(label, variable, readonly=False):
+        tk.Label(
+            form_frame,
+            text=label,
+            font=("Segoe UI", 10, "bold"),
+            bg=CARD,
+            fg=TEXT
+        ).pack(anchor="w", padx=20, pady=(6, 2))
+
+        entry = tk.Entry(
+            form_frame,
+            textvariable=variable,
+            font=FONT,
+            bg="#EAE6DB" if readonly else FIELD_BG,
+            fg=SIDEBAR if readonly else TEXT,
+            relief="solid",
+            bd=1,
+            state="readonly" if readonly else "normal",
+            readonlybackground="#EAE6DB"
+        )
+        entry.pack(fill="x", padx=20, ipady=5)
+        return entry
+
+    id_entry = create_field("Book ID (Auto Generated)", book_id_var, readonly=True)
+    create_field("Book Title", title_var)
+    create_field("Author Name", author_var)
+
+    # CATEGORY DROPDOWN
+    tk.Label(
+        form_frame,
+        text="Book Category",
+        font=("Segoe UI", 10, "bold"),
+        bg=CARD,
+        fg=TEXT
+    ).pack(anchor="w", padx=20, pady=(6, 2))
+
+    category_options = [
+        "Fantasy",
+        "Programming",
+        "Classic",
+        "Comic",
+        "Novel",
+        "Science",
+        "History",
+        "Others"
+    ]
+
+    category_dropdown = ttk.Combobox(
+        form_frame,
+        textvariable=category_var,
+        values=category_options,
+        font=FONT,
+        state="readonly"
+    )
+    category_dropdown.pack(fill="x", padx=20, ipady=4)
+
+    create_field("Available Quantity", quantity_var)
+
+    # GENERATE BOOK ID
+    def generate_book_id(category):
+        prefix = category.strip()[:3].upper()
+        existing_numbers = []
+
+        for book in books:
+            book_id = str(book.get("id", ""))
+            if book_id.startswith(prefix) and book_id[3:].isdigit():
+                existing_numbers.append(int(book_id[3:]))
+
+        next_number = max(existing_numbers) + 1 if existing_numbers else 1
+        return f"{prefix}{next_number:03d}"
+
+    # RIGHT: BOOK TABLE
+    table_frame = tk.Frame(
+        main_frame,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    table_frame.pack(side="left", fill="both", expand=True)
+
+    header = tk.Frame(table_frame, bg=CARD)
+    header.pack(fill="x", padx=18, pady=(16, 8))
+
+    tk.Label(
+        header,
+        text="Book Records",
+        font=CARD_TITLE_FONT,
+        bg=CARD,
+        fg=SIDEBAR
+    ).pack(anchor="w")
+
+    count_label = tk.Label(
+        header,
+        text="Total books: 0",
+        bg=CARD,
+        fg=SUBTEXT,
+        font=SMALL_FONT
+    )
+    count_label.pack(anchor="w", pady=(2, 6))
+
+    # SEARCH BAR
+    search_frame = tk.Frame(table_frame, bg=CARD)
+    search_frame.pack(fill="x", padx=18, pady=(0, 10))
+
+    # SORT OPTIONS
+    sort_frame = tk.Frame(table_frame, bg=CARD)
+    sort_frame.pack(fill="x", padx=18, pady=(0, 10))
+
+    tk.Label(
+        sort_frame,
+        text="Sort By:",
+        bg=CARD,
+        fg=TEXT,
+        font=("Segoe UI", 9, "bold")
+    ).pack(side="left", padx=(0, 5))
+
+    sort_by_dropdown = ttk.Combobox(
+        sort_frame,
+        textvariable=sort_by_var,
+        values=["Book ID", "Book Title","Author","Category"],
+        state="readonly",
+        width=13,
+        font=SMALL_FONT
+    )
+    sort_by_dropdown.pack(side="left", padx=(0, 12))
+
+    tk.Label(
+        sort_frame,
+        text="Order:",
+        bg=CARD,
+        fg=TEXT,
+        font=("Segoe UI", 9, "bold")
+    ).pack(side="left", padx=(0, 5))
+
+    order_dropdown = ttk.Combobox(
+        sort_frame,
+        textvariable=order_var,
+        values=["Ascending", "Descending"],
+        state="readonly",
+        width=13,
+        font=SMALL_FONT
+    )
+    order_dropdown.pack(side="left", padx=(0, 10))
+
+    styled_button(
+        sort_frame,
+        "Sort",
+        lambda: refresh_table(search_var.get())
+    ).pack(side="left")
+
+    search_entry = tk.Entry(
+        search_frame,
+        textvariable=search_var,
+        font=FONT,
+        bg=FIELD_BG,
+        fg=TEXT,
+        relief="solid",
+        bd=1
+    )
+    search_entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+
+    # TREEVIEW STYLE
+    style = ttk.Style()
+    style.theme_use("clam")
+
+    style.configure(
+        "Book.Treeview",
+        background=CARD,
+        foreground=TEXT,
+        fieldbackground=CARD,
+        rowheight=32,
+        font=("Segoe UI", 10),
+        borderwidth=0
+    )
+
+    style.configure(
+        "Book.Treeview.Heading",
+        background=SIDEBAR,
+        foreground="white",
+        font=("Segoe UI", 10, "bold"),
+        padding=8,
+        relief="flat"
+    )
+
+    style.map(
+        "Book.Treeview.Heading",
+        background=[("active", PRIMARY)],
+        foreground=[("active", "white")]
+    )
+
+    style.map(
+        "Book.Treeview",
+        background=[("selected", "#DCE6D6")],
+        foreground=[("selected", SIDEBAR)]
+    )
+
+    tree_frame = tk.Frame(table_frame, bg=CARD)
+    tree_frame.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+
+    columns = (
+        "id",
+        "title",
+        "author",
+        "category",
+        "quantity",
+        "borrowed",
+        "status"
+    )
+
+    tree = ttk.Treeview(
+        tree_frame,
+        columns=columns,
+        show="headings",
+        style="Book.Treeview",
+        selectmode="browse"
+    )
+
+    headings = {
+        "id": ("Book ID", 75, "center"),
+        "title": ("Book Title", 170, "w"),
+        "author": ("Author", 130, "w"),
+        "category": ("Category", 95, "center"),
+        "quantity": ("Available", 75, "center"),
+        "borrowed": ("Borrowed", 75, "center"),
+        "status": ("Status", 85, "center")
+    }
+
+    for col, (heading, width, anchor) in headings.items():
+        tree.heading(col, text=heading)
+        tree.column(col, width=width, anchor=anchor)
+
+    scrollbar = ttk.Scrollbar(
+        tree_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+    tree.configure(yscrollcommand=scrollbar.set)
+
+    tree.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
+
+    def refresh_table(keyword=""):
+        tree.delete(*tree.get_children())
+        keyword = keyword.strip().lower()
+        shown_count = 0
+
+        # SORT BOOK RECORDS
+        sort_options = {
+            "Book ID": "id",
+            "Book Title": "title",
+            "Author": "author",
+            "Category": "category"
+        }
+
+        sort_key = sort_options.get(sort_by_var.get(), "id")
+
+        sorted_books = sorted(
+            books,
+            key=lambda book: str(book.get(sort_key, "")).lower(),
+            reverse=(order_var.get() == "Descending")
+        )
+
+        for book in sorted_books:
+            book_id = str(book.get("id", ""))
+            title = str(book.get("title", ""))
+            author = str(book.get("author", ""))
+            category = str(book.get("category", ""))
+
+            searchable = f"{book_id} {title} {author} {category}".lower()
+
+            if keyword and keyword not in searchable:
+                continue
+
+            available = int(book.get("quantity", 0))
+            borrowed = int(book.get("borrowed_quantity", 0))
+            status = data_manager.determine_status(available)
+
+            tree.insert(
+                "",
+                "end",
+                values=(
+                    book_id,
+                    title,
+                    author,
+                    category,
+                    available,
+                    borrowed,
+                    status
+                )
+            )
+            shown_count += 1
+
+        count_label.config(
+            text=f"Total books: {len(books)}  |  Showing: {shown_count}"
+        )
+
+    def validate_form(allow_zero=False):
+        title = title_var.get().strip()
+        author = author_var.get().strip()
+        category = category_var.get().strip()
+        quantity_text = quantity_var.get().strip()
+
+        if not all([title, author, category, quantity_text]):
+            messagebox.showwarning(
+                "Missing Information",
+                "Please fill in all fields."
+            )
+            return None
+
+        try:
+            quantity = int(quantity_text)
+        except ValueError:
+            messagebox.showerror(
+                "Invalid Quantity",
+                "Quantity must be a whole number."
+            )
+            return None
+
+        minimum = 0 if allow_zero else 1
+        if quantity < minimum:
+            messagebox.showerror(
+                "Invalid Quantity",
+                f"Quantity must be at least {minimum}."
+            )
+            return None
+
+        return {
+            "title": title,
+            "author": author,
+            "category": category,
+            "quantity": quantity
+        }
+
+    def clear_form():
+        book_id_var.set("")
+        title_var.set("")
+        author_var.set("")
+        category_var.set("")
+        quantity_var.set("")
+
+        id_entry.config(state="readonly")
+        category_dropdown.config(state="readonly")
+
+        if tree.selection():
+            tree.selection_remove(tree.selection())
+
+    def register_book():
+        data = validate_form()
+        if data is None:
+            return
+
+        new_id = generate_book_id(data["category"])
+
+        while any(str(book.get("id", "")).upper() == new_id.upper() for book in books):
+            number = int(new_id[3:]) + 1
+            new_id = f"{new_id[:3]}{number:03d}"
+
+        new_book = {
+            "id": new_id,
+            "title": data["title"],
+            "author": data["author"],
+            "category": data["category"],
+            "quantity": data["quantity"],
+            "borrowed_quantity": 0,
+            "borrowers": [],
+            "borrow_dates": {},
+            "status": data_manager.determine_status(data["quantity"])
+        }
+
+        books.append(new_book)
+
+        if data_manager.save_books(books):
+            refresh_table(search_var.get())
+            clear_form()
+            messagebox.showinfo(
+                "Success",
+                f"Book registered successfully!\n\nBook ID: {new_id}"
+            )
+        else:
+            books.remove(new_book)
+
+    def select_book(event=None):
+        selected = tree.selection()
+        if not selected:
+            return
+
+        values = tree.item(selected[0], "values")
+        book_id_var.set(values[0])
+        title_var.set(values[1])
+        author_var.set(values[2])
+        category_var.set(values[3])
+        quantity_var.set(str(values[4]))
+        id_entry.config(state="readonly")
+
+    tree.bind("<<TreeviewSelect>>", select_book)
+
+    def update_book():
+        data = validate_form(allow_zero=True)
+        if data is None:
+            return
+
+        book_id = book_id_var.get().strip()
+        if not book_id:
+            messagebox.showwarning(
+                "Select Book",
+                "Please select an existing book first."
+            )
+            return
+
+        target_book = next(
+            (b for b in books if str(b.get("id", "")).lower() == book_id.lower()),
+            None
+        )
+
+        if target_book is None:
+            messagebox.showwarning("Not Found", "Book ID does not exist.")
+            return
+
+        old_values = target_book.copy()
+
+        target_book["title"] = data["title"]
+        target_book["author"] = data["author"]
+        target_book["category"] = data["category"]
+        target_book["quantity"] = data["quantity"]
+        target_book["status"] = data_manager.determine_status(data["quantity"])
+
+        if data_manager.save_books(books):
+            refresh_table(search_var.get())
+            clear_form()
+            messagebox.showinfo("Success", "Book updated successfully!")
+        else:
+            target_book.clear()
+            target_book.update(old_values)
+
+    def delete_book():
+        book_id = book_id_var.get().strip()
+        if not book_id:
+            messagebox.showwarning("Select Book", "Please select a book first.")
+            return
+
+        target_book = next(
+            (b for b in books if str(b.get("id", "")).lower() == book_id.lower()),
+            None
+        )
+
+        if target_book is None:
+            messagebox.showwarning("Not Found", "Book ID does not exist.")
+            return
+
+        borrowed = int(target_book.get("borrowed_quantity", 0))
+        borrowers = target_book.get("borrowers", [])
+
+        if borrowed > 0 or borrowers:
+            messagebox.showwarning(
+                "Cannot Delete",
+                "This book still has active borrowing records.\nPlease return the book first."
+            )
+            return
+
+        confirm = messagebox.askyesno(
+            "Confirm Delete",
+            f"Are you sure you want to delete '{target_book.get('title', '')}'?"
+        )
+        if not confirm:
+            return
+
+        index = books.index(target_book)
+        books.remove(target_book)
+
+        if data_manager.save_books(books):
+            refresh_table(search_var.get())
+            clear_form()
+            messagebox.showinfo("Success", "Book deleted successfully!")
+        else:
+            books.insert(index, target_book)
+
+    def search_book():
+        refresh_table(search_var.get())
+        if not tree.get_children():
+            messagebox.showinfo("Search Result", "No matching book record found.")
+
+    def display_all_books():
+        search_var.set("")
+        refresh_table()
+
+    search_entry.bind("<Return>", lambda event: search_book())
+
+    styled_button(
+        search_frame,
+        "Search",
+        search_book
+    ).pack(side="left", padx=(0, 5))
+
+    styled_button(
+        search_frame,
+        "Display All",
+        display_all_books,
+        bg_color=BROWN,
+        hover_color="#735A38"
+    ).pack(side="left")
+
+    button_frame = tk.Frame(form_frame, bg=CARD)
+    button_frame.pack(fill="x", padx=20, pady=(16, 10))
+    button_frame.grid_columnconfigure(0, weight=1, uniform="form_btns")
+    button_frame.grid_columnconfigure(1, weight=1, uniform="form_btns")
+
+    styled_button(
+        button_frame,
+        "Register Book",
+        register_book
+    ).grid(row=0, column=0, sticky="ew", padx=(0, 4), pady=4)
+
+    styled_button(
+        button_frame,
+        "Update Book",
+        update_book,
+        bg_color=BROWN,
+        hover_color="#735A38"
+    ).grid(row=0, column=1, sticky="ew", padx=(4, 0), pady=4)
+
+    styled_button(
+        button_frame,
+        "Delete Book",
+        delete_book,
+        bg_color="#8B4D42",
+        hover_color="#713C34"
+    ).grid(row=1, column=0, sticky="ew", padx=(0, 4), pady=4)
+
+    tk.Button(
+        button_frame,
+        text="Clear Form",
+        command=clear_form,
+        bg="#EAE6DB",
+        fg=SIDEBAR,
+        activebackground=BORDER,
+        font=("Segoe UI", 10, "bold"),
+        relief="flat",
+        bd=0,
+        pady=7,
+        cursor="hand2"
+    ).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=4)
+
+    refresh_table()
