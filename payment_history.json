@@ -1,0 +1,134 @@
+[
+    {
+        "payment_id": "P001",
+        "fine_id": "F001",
+        "member_id": "M001",
+        "borrower": "Goh Hui Yi",
+        "book_id": "B001",
+        "amount": 0.5,
+        "method": "Cash",
+        "payment_date": "05/12/2026",
+        "payment_time": "12:40:57"
+    },
+    {
+        "payment_id": "P002",
+        "fine_id": "F004",
+        "member_id": "M004",
+        "borrower": "Ho Li En",
+        "book_id": "B009",
+        "amount": 2.5,
+        "method": "Cash",
+        "payment_date": "06/12/2026",
+        "payment_time": "21:20:35"
+    },
+    {
+        "payment_id": "P003",
+        "fine_id": "F002",
+        "member_id": "M002",
+        "borrower": "Emily Tan Shien Rou",
+        "book_id": "B002",
+        "amount": 1.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:38:35"
+    },
+    {
+        "payment_id": "P004",
+        "fine_id": "F006",
+        "member_id": "M002",
+        "borrower": "Emily Tan Shien Rou",
+        "book_id": "B004",
+        "amount": 1.5,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:40:35"
+    },
+    {
+        "payment_id": "P005",
+        "fine_id": "F008",
+        "member_id": "M006",
+        "borrower": "Tee Wei Joon",
+        "book_id": "B003",
+        "amount": 2.5,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:45:35"
+    },
+    {
+        "payment_id": "P006",
+        "fine_id": "F010",
+        "member_id": "M008",
+        "borrower": "Kok Zheng Hao",
+        "book_id": "B007",
+        "amount": 1.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:46:20"
+    },
+    {
+        "payment_id": "P007",
+        "fine_id": "F011",
+        "member_id": "M009",
+        "borrower": "Ryan Lee Zi Tao",
+        "book_id": "B008",
+        "amount": 1.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:47:48"
+    },
+    {
+        "payment_id": "P008",
+        "fine_id": "F013",
+        "member_id": "M011",
+        "borrower": "Tang Gao Shen",
+        "book_id": "B001",
+        "amount": 3.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:50:00"
+    },
+    {
+        "payment_id": "P009",
+        "fine_id": "F015",
+        "member_id": "M013",
+        "borrower": "Yong Zheng Hang",
+        "book_id": "B005",
+        "amount": 2.5,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "02:59:59"
+    },
+    {
+        "payment_id": "P010",
+        "fine_id": "F019",
+        "member_id": "M003",
+        "borrower": "Gabriel Lee Cheng Yi",
+        "book_id": "B003",
+        "amount": 5.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "03:30:45"
+    },
+    {
+        "payment_id": "P011",
+        "fine_id": "F031",
+        "member_id": "M009",
+        "borrower": "Ryan Lee Zi Tao",
+        "book_id": "PRO002",
+        "amount": 4.5,
+        "method": "Online Banking",
+        "payment_date": "07/12/2026",
+        "payment_time": "04:01:01"
+    },
+    {
+        "payment_id": "P012",
+        "fine_id": "F031",
+        "member_id": "M009",
+        "borrower": "Ryan Lee Zi Tao",
+        "book_id": "PRO002",
+        "amount": 3.0,
+        "method": "Cash",
+        "payment_date": "07/12/2026",
+        "payment_time": "04:03:05"
+    }
+]
