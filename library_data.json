@@ -1,0 +1,213 @@
+[
+    {
+        "id": "CLA001",
+        "title": "Harry Potter and the Sorcerer's Stone",
+        "author": "J.K. Rowling",
+        "category": "Classic",
+        "quantity": 2,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Tee Wei Joon",
+            "Lee Wei Chern"
+        ],
+        "borrow_dates": {
+            "Tee Wei Joon": "22/11/2026",
+            "Lee Wei Chern": "01/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "FAN001",
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "category": "Fantasy",
+        "quantity": 1,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Emily Tan Shien Rou",
+            "Khau Li Sheng"
+        ],
+        "borrow_dates": {
+            "Emily Tan Shien Rou": "28/11/2026",
+            "Khau Li Sheng": "03/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "PRO001",
+        "title": "Clean Code",
+        "author": "Robert C. Martin",
+        "category": "Programming",
+        "quantity": 0,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Gabriel Lee Cheng Yi",
+            "Kok Zheng Hao"
+        ],
+        "borrow_dates": {
+            "Gabriel Lee Cheng Yi": "15/11/2026",
+            "Kok Zheng Hao": "27/11/2026"
+        },
+        "status": "Borrowed"
+    },
+    {
+        "id": "CLA002",
+        "title": "The Great Gatsby",
+        "author": "F. Scott Fitzgerald",
+        "category": "Classic",
+        "quantity": 2,
+        "borrowed_quantity": 3,
+        "borrowers": [
+            "Goh Hui Yi",
+            "Lee Kah Seng",
+            "Tang Gao Shen"
+        ],
+        "borrow_dates": {
+            "Goh Hui Yi": "20/11/2026",
+            "Lee Kah Seng": "02/12/2026",
+            "Tang Gao Shen": "04/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "PRO002",
+        "title": "Introduction to Algorithms",
+        "author": "Thomas H. Cormen",
+        "category": "Programming",
+        "quantity": 2,
+        "borrowed_quantity": 1,
+        "borrowers": [
+            "Ryan Lee Zi Tao"
+        ],
+        "borrow_dates": {
+            "Ryan Lee Zi Tao": "19/11/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "CO001",
+        "title": "Doraemon",
+        "author": "Xiao Ding Dang",
+        "category": "Comic",
+        "quantity": 6,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Ho Li En",
+            "Lee Ming Xian"
+        ],
+        "borrow_dates": {
+            "Ho Li En": "01/12/2026",
+            "Lee Ming Xian": "05/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "NOV002",
+        "title": "Dream",
+        "author": "Jack Lim",
+        "category": "Novel",
+        "quantity": 6,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Goh Hui Yi",
+            "Yong Zheng Hang"
+        ],
+        "borrow_dates": {
+            "Goh Hui Yi": "04/12/2026",
+            "Yong Zheng Hang": "30/11/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "COM002",
+        "title": "Family",
+        "author": "Alen",
+        "category": "Comic",
+        "quantity": 0,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Ho Li En",
+            "Jonathan Sun Shao Yip"
+        ],
+        "borrow_dates": {
+            "Ho Li En": "29/11/2026",
+            "Jonathan Sun Shao Yip": "02/12/2026"
+        },
+        "status": "Borrowed"
+    },
+    {
+        "id": "SEL001",
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "category": "Self-Help",
+        "quantity": 3,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Emily Tan Shien Rou",
+            "Lee Wei Chern"
+        ],
+        "borrow_dates": {
+            "Emily Tan Shien Rou": "18/11/2026",
+            "Lee Wei Chern": "03/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "FIC001",
+        "title": "1984",
+        "author": "George Orwell",
+        "category": "Fiction",
+        "quantity": 0,
+        "borrowed_quantity": 2,
+        "borrowers": [
+            "Gabriel Lee Cheng Yi",
+            "Lee Kah Seng"
+        ],
+        "borrow_dates": {
+            "Gabriel Lee Cheng Yi": "12/11/2026",
+            "Lee Kah Seng": "03/12/2026"
+        },
+        "status": "Borrowed"
+    },
+    {
+        "id": "PRO003",
+        "title": "Python Crash Course",
+        "author": "Eric Matthes",
+        "category": "Programming",
+        "quantity": 4,
+        "borrowed_quantity": 1,
+        "borrowers": [
+            "Tee Wei Joon"
+        ],
+        "borrow_dates": {
+            "Tee Wei Joon": "26/11/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "NOV003",
+        "title": "The Little Prince",
+        "author": "Antoine de Saint-Exupery",
+        "category": "Novel",
+        "quantity": 2,
+        "borrowed_quantity": 1,
+        "borrowers": [
+            "Lee Kah Seng"
+        ],
+        "borrow_dates": {
+            "Lee Kah Seng": "05/12/2026"
+        },
+        "status": "Available"
+    },
+    {
+        "id": "COM003",
+        "title": "Grandmother",
+        "author": "Grandfather",
+        "category": "Comic",
+        "quantity": 12,
+        "borrowed_quantity": 0,
+        "borrowers": [],
+        "borrow_dates": {},
+        "status": "Available"
+    }
+]
