@@ -1,0 +1,162 @@
+[
+    {
+        "id": "B001",
+        "title": "Harry Potter and the Sorcerer's Stone",
+        "author": "J.K. Rowling",
+        "category": "Fantasy",
+        "member_id": "M001",
+        "borrower": "Goh Hui Yi",
+        "borrow_date": "02/11/2026",
+        "return_date": "10/11/2026"
+    },
+    {
+        "id": "B002",
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "category": "Fantasy",
+        "member_id": "M002",
+        "borrower": "Emily Tan Shien Rou",
+        "borrow_date": "05/11/2026",
+        "return_date": "14/11/2026"
+    },
+    {
+        "id": "B005",
+        "title": "Introduction to Algorithms",
+        "author": "Thomas H. Cormen",
+        "category": "Programming",
+        "member_id": "M003",
+        "borrower": "Gabriel Lee Cheng Yi",
+        "borrow_date": "08/11/2026",
+        "return_date": "19/11/2026"
+    },
+    {
+        "id": "B009",
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "category": "Self-Help",
+        "member_id": "M004",
+        "borrower": "Ho Li En",
+        "borrow_date": "12/11/2026",
+        "return_date": "24/11/2026"
+    },
+    {
+        "id": "B011",
+        "title": "Python Crash Course",
+        "author": "Eric Matthes",
+        "category": "Programming",
+        "member_id": "M003",
+        "borrower": "Gabriel Lee Cheng Yi",
+        "borrow_date": "17/11/2026",
+        "return_date": "28/11/2026"
+    },
+    {
+        "id": "B004",
+        "title": "The Great Gatsby",
+        "author": "F. Scott Fitzgerald",
+        "category": "Classic",
+        "member_id": "M002",
+        "borrower": "Emily Tan Shien Rou",
+        "borrow_date": "21/11/2026",
+        "return_date": "01/12/2026"
+    },
+    {
+        "id": "B012",
+        "title": "The Little Prince",
+        "author": "Antoine de Saint-Exupery",
+        "category": "Novel",
+        "member_id": "M005",
+        "borrower": "Lee Kah Seng",
+        "borrow_date": "25/11/2026",
+        "return_date": "04/12/2026"
+    },
+    {
+        "id": "B003",
+        "title": "Clean Code",
+        "author": "Robert C. Martin",
+        "category": "Programming",
+        "member_id": "M006",
+        "borrower": "Tee Wei Joon",
+        "borrow_date": "03/11/2026",
+        "return_date": "15/11/2026"
+    },
+    {
+        "id": "B006",
+        "title": "Doraemon",
+        "author": "Xiao Ding Dang",
+        "category": "Comic",
+        "member_id": "M007",
+        "borrower": "Khau Li Sheng",
+        "borrow_date": "07/11/2026",
+        "return_date": "16/11/2026"
+    },
+    {
+        "id": "B007",
+        "title": "Dream",
+        "author": "Jack Lim",
+        "category": "Novel",
+        "member_id": "M008",
+        "borrower": "Kok Zheng Hao",
+        "borrow_date": "10/11/2026",
+        "return_date": "22/11/2026"
+    },
+    {
+        "id": "B008",
+        "title": "Family",
+        "author": "Alen",
+        "category": "Comic",
+        "member_id": "M009",
+        "borrower": "Ryan Lee Zi Tao",
+        "borrow_date": "11/11/2026",
+        "return_date": "20/11/2026"
+    },
+    {
+        "id": "B010",
+        "title": "1984",
+        "author": "George Orwell",
+        "category": "Fiction",
+        "member_id": "M010",
+        "borrower": "Lee Wei Chern",
+        "borrow_date": "14/11/2026",
+        "return_date": "26/11/2026"
+    },
+    {
+        "id": "B001",
+        "title": "Harry Potter and the Sorcerer's Stone",
+        "author": "J.K. Rowling",
+        "category": "Fantasy",
+        "member_id": "M011",
+        "borrower": "Tang Gao Shen",
+        "borrow_date": "16/11/2026",
+        "return_date": "29/11/2026"
+    },
+    {
+        "id": "B002",
+        "title": "The Hobbit",
+        "author": "J.R.R. Tolkien",
+        "category": "Fantasy",
+        "member_id": "M012",
+        "borrower": "Lee Ming Xian",
+        "borrow_date": "18/11/2026",
+        "return_date": "30/11/2026"
+    },
+    {
+        "id": "B005",
+        "title": "Introduction to Algorithms",
+        "author": "Thomas H. Cormen",
+        "category": "Programming",
+        "member_id": "M013",
+        "borrower": "Yong Zheng Hang",
+        "borrow_date": "20/11/2026",
+        "return_date": "02/12/2026"
+    },
+    {
+        "id": "B009",
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "category": "Self-Help",
+        "member_id": "M014",
+        "borrower": "Jonathan Sun Shao Yip",
+        "borrow_date": "22/11/2026",
+        "return_date": "05/12/2026"
+    }
+]
