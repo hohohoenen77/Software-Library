@@ -1,0 +1,788 @@
+import tkinter as tk
+import re
+from datetime import datetime
+from tkinter import messagebox, ttk
+
+# =====================================
+# BORROW & RETURN (BY MEMBER ID)
+# =====================================
+
+def show_borrow_return(shared):
+    content = shared["content"]
+    clear_content = shared["clear_content"]
+    page_header = shared["page_header"]
+    data_manager = shared["data_manager"]
+    load_members = shared["load_members"]
+    find_member_id = shared["find_member_id"]
+    styled_button = shared["styled_button"]
+
+    BG = shared["BG"]
+    CARD = shared["CARD"]
+    BORDER = shared["BORDER"]
+    SIDEBAR = shared["SIDEBAR"]
+    CARD_TITLE_FONT = shared["CARD_TITLE_FONT"]
+    SUBTEXT = shared["SUBTEXT"]
+    SMALL_FONT = shared["SMALL_FONT"]
+    TEXT = shared["TEXT"]
+    FIELD_BG = shared["FIELD_BG"]
+    FONT = shared["FONT"]
+    BROWN = shared["BROWN"]
+    PRIMARY = shared["PRIMARY"]
+    PRIMARY_HOVER = shared["PRIMARY_HOVER"]
+
+    clear_content()
+
+    page_header(
+        "Borrow & Return Book",
+        "Select a book or history row from the table to borrow, return, or view details."
+    )
+
+    main_columns = tk.Frame(content, bg=BG)
+    main_columns.pack(fill="both", expand=True)
+
+    left_col = tk.Frame(main_columns, bg=BG, width=350)
+    left_col.pack(side="left", fill="y", padx=(0, 18))
+    left_col.pack_propagate(False)
+
+    right_col = tk.Frame(main_columns, bg=BG)
+    right_col.pack(side="left", fill="both", expand=True)
+
+    # ---------------------------------
+    # TOP LEFT CARD: BORROW & RETURN
+    # ---------------------------------
+    action_card = tk.Frame(
+        left_col,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    action_card.pack(fill="x", pady=(0, 14), ipady=8)
+
+    tk.Label(
+        action_card,
+        text="↔  Borrow & Return",
+        bg=CARD,
+        fg=SIDEBAR,
+        font=CARD_TITLE_FONT
+    ).pack(anchor="w", padx=18, pady=(12, 2))
+
+    tk.Label(
+        action_card,
+        text="Enter Book ID and Member ID (e.g., M001)",
+        bg=CARD,
+        fg=SUBTEXT,
+        font=SMALL_FONT,
+        wraplength=310,
+        justify="left"
+    ).pack(anchor="w", padx=18, pady=(0, 10))
+
+    tk.Label(
+        action_card,
+        text="Book ID:",
+        bg=CARD,
+        fg=TEXT,
+        font=SMALL_FONT
+    ).pack(anchor="w", padx=18)
+
+    entry_book_id = tk.Entry(
+        action_card,
+        bg=FIELD_BG,
+        fg=TEXT,
+        font=FONT,
+        relief="solid",
+        bd=1
+    )
+    entry_book_id.pack(fill="x", padx=18, ipady=5, pady=(2, 10))
+
+    tk.Label(
+        action_card,
+        text="Member ID:",
+        bg=CARD,
+        fg=TEXT,
+        font=SMALL_FONT
+    ).pack(anchor="w", padx=18)
+
+    entry_member_id = tk.Entry(
+        action_card,
+        bg=FIELD_BG,
+        fg=TEXT,
+        font=FONT,
+        relief="solid",
+        bd=1
+    )
+    entry_member_id.pack(fill="x", padx=18, ipady=5, pady=(2, 14))
+
+    action_btn_row = tk.Frame(action_card, bg=CARD)
+    action_btn_row.pack(fill="x", padx=18, pady=(0, 6))
+
+    # ---------------------------------
+    # BOTTOM LEFT CARD: BOOK / HISTORY DETAILS
+    # ---------------------------------
+    details_card = tk.Frame(
+        left_col,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    details_card.pack(fill="both", expand=True)
+
+    lbl_details_heading = tk.Label(
+        details_card,
+        text="📋  Book Details",
+        bg=CARD,
+        fg=SIDEBAR,
+        font=CARD_TITLE_FONT
+    )
+    lbl_details_heading.pack(anchor="w", padx=18, pady=(12, 6))
+
+    details_box = tk.Frame(
+        details_card,
+        bg=FIELD_BG,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    details_box.pack(fill="both", expand=True, padx=18, pady=(0, 16))
+
+    lbl_details = tk.Label(
+        details_box,
+        text="No record selected.\n\nClick any row in the table on the right\nto inspect full book or history details.",
+        bg=FIELD_BG,
+        fg=SUBTEXT,
+        font=("Segoe UI", 10),
+        justify="left",
+        anchor="nw",
+        padx=12,
+        pady=12,
+        wraplength=285
+    )
+    lbl_details.pack(fill="both", expand=True)
+
+    # ---------------------------------
+    # RIGHT CARD: STRICTLY ALIGNED TABLE
+    # ---------------------------------
+    list_card = tk.Frame(
+        right_col,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    list_card.pack(fill="both", expand=True)
+
+    header_bar = tk.Frame(list_card, bg=CARD)
+    header_bar.pack(fill="x", padx=18, pady=(14, 8))
+
+    title_left = tk.Frame(header_bar, bg=CARD)
+    title_left.pack(side="left", fill="x", expand=True)
+
+    lbl_list_title = tk.Label(
+        title_left,
+        text="📚  Available & Registered Books",
+        bg=CARD,
+        fg=SIDEBAR,
+        font=CARD_TITLE_FONT
+    )
+    lbl_list_title.pack(anchor="w")
+
+    lbl_count = tk.Label(
+        title_left,
+        text="Click any row to view details & auto-fill Book ID",
+        bg=CARD,
+        fg=SUBTEXT,
+        font=SMALL_FONT
+    )
+    lbl_count.pack(anchor="w", pady=(2, 0))
+
+    filter_bar = tk.Frame(header_bar, bg=CARD)
+    filter_bar.pack(side="right", pady=4)
+
+    table_outer = tk.Frame(
+        list_card,
+        bg=CARD,
+        highlightbackground=BORDER,
+        highlightthickness=1
+    )
+    table_outer.pack(fill="both", expand=True, padx=18, pady=(4, 16))
+
+    # Fixed Table Header Bar + Right Spacer matching Scrollbar width
+    table_header_wrap = tk.Frame(table_outer, bg=SIDEBAR)
+    table_header_wrap.pack(fill="x")
+
+    table_header = tk.Frame(table_header_wrap, bg=SIDEBAR, height=36)
+    table_header.pack(side="left", fill="x", expand=True)
+    table_header.pack_propagate(False)
+
+    tk.Frame(table_header_wrap, bg=SIDEBAR, width=18, height=36).pack(side="right")
+
+    # Scrollable Table Body
+    canvas = tk.Canvas(table_outer, bg=CARD, highlightthickness=0)
+    scrollbar = tk.Scrollbar(table_outer, orient="vertical", command=canvas.yview, width=18)
+    books_container = tk.Frame(canvas, bg=CARD)
+
+    books_container.bind(
+        "<Configure>",
+        lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+    )
+
+    canvas_window = canvas.create_window((0, 0), window=books_container, anchor="nw")
+    canvas.bind(
+        "<Configure>",
+        lambda e: canvas.itemconfig(canvas_window, width=e.width)
+    )
+    canvas.configure(yscrollcommand=scrollbar.set)
+
+    canvas.pack(side="left", fill="both", expand=True)
+    scrollbar.pack(side="right", fill="y")
+
+    selected_row_frame = {"widget": None, "default_bg": CARD}
+    current_view_mode = {"mode": "all"}  # "all", "borrowed", or "history"
+
+    def find_member_by_id(member_id):
+        """Look up a member record in member_data.json by Member ID."""
+        members = load_members()
+        target = member_id.strip().upper()
+        for member in members:
+            if str(member.get("id", "")).strip().upper() == target:
+                return member
+        return None
+
+    def apply_grid_columns(grid_frame, specs):
+        for col_idx in range(8):
+            grid_frame.grid_columnconfigure(col_idx, weight=0, minsize=0, uniform="")
+        for col_idx, (_, weight_val, min_w, _) in enumerate(specs):
+            grid_frame.grid_columnconfigure(
+                col_idx,
+                weight=weight_val,
+                minsize=min_w,
+                uniform="table_cols"
+            )
+
+    def build_table_header(specs):
+        for w in table_header.winfo_children():
+            w.destroy()
+        apply_grid_columns(table_header, specs)
+        for col_idx, (col_name, _, _, anchor) in enumerate(specs):
+            tk.Label(
+                table_header,
+                text=col_name,
+                bg=SIDEBAR,
+                fg=CARD,
+                font=("Segoe UI", 9, "bold"),
+                anchor=anchor,
+                padx=8
+            ).grid(row=0, column=col_idx, sticky="nsew", pady=7)
+
+    def truncate_text(text, max_len):
+        text = str(text)
+        return text if len(text) <= max_len else text[:max_len - 3] + "..."
+
+    def format_date_only(date_val, fallback="-"):
+        if not date_val or date_val == "-":
+            return fallback
+        return str(date_val).split()[0]
+
+    def update_book_details(item_data, mode="all"):
+        if item_data is None:
+            lbl_details_heading.config(text="📋  Book Details")
+            lbl_details.config(
+                text="No record selected.\n\nClick any row in the table on the right\nto inspect full book or history details.",
+                fg=SUBTEXT
+            )
+            return
+
+        # 1. HISTORY TAB DETAILS
+        # 1. HISTORY TAB DETAILS
+        if mode == "history":
+            lbl_details_heading.config(text="🕒  Return History Details")
+            return_dt = format_date_only(item_data.get("return_date", "-"), "-")
+            borrow_dt = format_date_only(item_data.get("borrow_date", "-"), return_dt)
+            borrower_who = item_data.get("borrower", "-")
+            mem_id = item_data.get("member_id") or find_member_id(borrower_who)
+
+            lbl_details.config(
+                text=(
+                    f"Book ID:          {item_data.get('id', '')}\n"
+                    f"Title:               {item_data.get('title', '')}\n"
+                    f"Author:           {item_data.get('author', '')}\n"
+                    f"Category:       {item_data.get('category', '')}\n"
+                    f"Member ID:     {mem_id}\n"
+                    f"Borrowed By:   {borrower_who}\n"
+                    f"Borrow Date:   {borrow_dt}\n"
+                    f"Return Date:   {return_dt}"
+                ),
+                fg=TEXT
+            )
+            return
+
+        qty = data_manager.get_book_qty(item_data)
+        borrowed_qty = int(item_data.get("borrowed_quantity", 0))
+        status = item_data.get("status", "Available")
+
+        # 2. BORROWED TAB DETAILS
+        if mode == "borrowed":
+            lbl_details_heading.config(text="📖  Borrowed Book Details")
+            borrowers_list = item_data.get("borrowers", [])
+
+            if borrowers_list:
+                borrower_lines = []
+                for name in borrowers_list:
+                    mem_id = find_member_id(name)
+                    if mem_id != "Not Linked":
+                        borrower_lines.append(f"  • {mem_id} - {name}")
+                    else:
+                        borrower_lines.append(f"  • {name}")
+                borrowers_block = "Borrowers:\n" + "\n".join(borrower_lines)
+            else:
+                borrowers_block = "Borrowers:\n  • None"
+
+            lbl_details.config(
+                text=(
+                    f"Book ID:          {item_data.get('id', '')}\n"
+                    f"Title:               {item_data.get('title', '')}\n"
+                    f"Author:           {item_data.get('author', '')}\n"
+                    f"Category:       {item_data.get('category', '')}\n"
+                    f"Available:        {qty} copy/copies\n"
+                    f"Borrowed:        {borrowed_qty} copy/copies\n"
+                    f"Status:            {status}\n"
+                    f"{borrowers_block}"
+                ),
+                fg=TEXT
+            )
+            return
+
+        # 3. ALL BOOKS TAB DETAILS
+        lbl_details_heading.config(text="📋  Book Details")
+        lbl_details.config(
+            text=(
+                f"Book ID:          {item_data.get('id', '')}\n"
+                f"Title:               {item_data.get('title', '')}\n"
+                f"Author:           {item_data.get('author', '')}\n"
+                f"Category:       {item_data.get('category', '')}\n"
+                f"Available:        {qty} copy/copies\n"
+                f"Borrowed:        {borrowed_qty} copy/copies\n"
+                f"Status:            {status}"
+            ),
+            fg=TEXT
+        )
+
+    def select_row(row_frame, orig_bg, item_data, mode="all"):
+        if selected_row_frame["widget"] is not None and selected_row_frame["widget"].winfo_exists():
+            prev = selected_row_frame["widget"]
+            prev_bg = selected_row_frame["default_bg"]
+            prev.config(bg=prev_bg)
+            for child in prev.winfo_children():
+                child.config(bg=prev_bg)
+
+        highlight_bg = "#E3EAD9"
+        row_frame.config(bg=highlight_bg)
+        for child in row_frame.winfo_children():
+            child.config(bg=highlight_bg)
+
+        selected_row_frame["widget"] = row_frame
+        selected_row_frame["default_bg"] = orig_bg
+
+        if mode != "history":
+            entry_book_id.delete(0, tk.END)
+            entry_book_id.insert(0, item_data.get("id", ""))
+
+        update_book_details(item_data, mode=mode)
+
+    def render_table(records_list, mode="all"):
+        current_view_mode["mode"] = mode
+        selected_row_frame["widget"] = None
+        for widget in books_container.winfo_children():
+            widget.destroy()
+
+        is_history = (mode == "history")
+
+        if is_history:
+            col_specs = [
+                ("ID", 1, 55, "center"),
+                ("Title", 4, 175, "w"),
+                ("Borrower", 2, 105, "w"),
+                ("Borrow Date", 2, 105, "center"),
+                ("Return Date", 2, 105, "center")
+            ]
+        else:
+            col_specs = [
+                ("ID", 1, 55, "center"),
+                ("Title", 4, 185, "w"),
+                ("Author", 3, 125, "w"),
+                ("Category", 2, 95, "w"),
+                ("Qty", 1, 50, "center"),
+                ("Status", 2, 85, "center")
+            ]
+
+        build_table_header(col_specs)
+
+        label_word = "return record(s)" if is_history else "book(s)"
+        lbl_count.config(text=f"Showing {len(records_list)} {label_word}  •  Click any row for details")
+
+        if not records_list:
+            tk.Label(
+                books_container,
+                text="No records available.",
+                bg=CARD,
+                fg=SUBTEXT,
+                font=FONT
+            ).pack(pady=35)
+            return
+
+        for idx, item_data in enumerate(records_list):
+            row_bg = CARD if idx % 2 == 0 else FIELD_BG
+            book_id = item_data.get("id", "")
+
+            row_frame = tk.Frame(books_container, bg=row_bg, cursor="hand2")
+            row_frame.pack(fill="x")
+            apply_grid_columns(row_frame, col_specs)
+
+            if is_history:
+                ret_date = format_date_only(item_data.get("return_date", "-"), "-")
+                bor_date = format_date_only(item_data.get("borrow_date", "-"), ret_date)
+                b_name = item_data.get("borrower", "-")
+                b_id = item_data.get("member_id") or find_member_id(b_name)
+                borrower_display = f"{b_id} - {b_name}" if b_id and b_id != "Not Linked" else b_name
+
+                row_cells = [
+                    (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
+                    (truncate_text(item_data.get("title", ""), 25), "w", TEXT, ("Segoe UI", 9)),
+                    (truncate_text(borrower_display, 18), "w", SIDEBAR, ("Segoe UI", 9, "bold")),
+                    (bor_date, "center", SUBTEXT, ("Segoe UI", 9)),
+                    (ret_date, "center", BROWN, ("Segoe UI", 9, "bold"))
+                ]
+                
+            else:
+                qty = data_manager.get_book_qty(item_data)
+                status_col = item_data.get("status", "Available")
+                status_color = PRIMARY if status_col.lower() == "available" and qty > 0 else "#8B4D42"
+
+                row_cells = [
+                    (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
+                    (truncate_text(item_data.get("title", ""), 26), "w", TEXT, ("Segoe UI", 9)),
+                    (truncate_text(item_data.get("author", ""), 18), "w", SUBTEXT, ("Segoe UI", 9)),
+                    (truncate_text(item_data.get("category", ""), 13), "w", SUBTEXT, ("Segoe UI", 9)),
+                    (str(qty), "center", TEXT, ("Segoe UI", 9, "bold")),
+                    (status_col, "center", status_color, ("Segoe UI", 9, "bold"))
+                ]
+
+            for col_idx, (val, anchor, fg_col, fnt) in enumerate(row_cells):
+                cell = tk.Label(
+                    row_frame,
+                    text=val,
+                    bg=row_bg,
+                    fg=fg_col,
+                    font=fnt,
+                    anchor=anchor,
+                    padx=8,
+                    pady=9
+                )
+                cell.grid(row=0, column=col_idx, sticky="nsew")
+                cell.bind(
+                    "<Button-1>",
+                    lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
+                )
+
+            row_frame.bind(
+                "<Button-1>",
+                lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
+            )
+
+            tk.Frame(books_container, bg=BORDER, height=1).pack(fill="x")
+
+
+    # ---------------------------------
+    # ACTIVE TAB BUTTON STYLE
+    # ---------------------------------
+    tab_buttons = {}
+
+    tab_colors = {
+        "All Books": PRIMARY,
+        "Borrowed": BROWN,
+        "History": SIDEBAR
+    }
+
+    def set_active_tab(active_name):
+        for name, button in tab_buttons.items():
+            if name == active_name:
+                button.config(
+                    relief="sunken",
+                    bd=3,
+                    highlightthickness=2,
+                    highlightbackground="#C8D2C8",
+                    highlightcolor="#C8D2C8",
+                    pady=3
+                )
+            else:
+                button.config(
+                    relief="flat",
+                    bd=0,
+                    highlightthickness=0,
+                    pady=4
+                )
+
+
+    # ---------------------------------
+    # TABLE VIEW SWITCHERS
+    # ---------------------------------
+    def load_all_books():
+        lbl_list_title.config(text="📚  Available & Registered Books")
+        books = data_manager.read_books()
+        render_table(books, mode="all")
+
+    def show_borrowed_books():
+        lbl_list_title.config(text="📖  Currently Borrowed Books")
+        books = data_manager.read_books()
+        borrowed = [b for b in books if int(b.get("borrowed_quantity", 0)) > 0]
+        render_table(borrowed, mode="borrowed")
+        if not borrowed:
+            messagebox.showinfo("Borrowed Books", "There are currently no borrowed books!")
+
+    def show_return_history():
+        lbl_list_title.config(text="🕒  Book Return History")
+        history = data_manager.view_return_history()
+        render_table(history, mode="history")
+        if not history:
+            messagebox.showinfo("Return History", "No return history available!")
+
+    # ---------------------------------
+    # BORROW & RETURN ACTIONS (BY MEMBER ID)
+    # ---------------------------------
+    def perform_borrow():
+        book_id = entry_book_id.get().strip().upper()
+        member_id = entry_member_id.get().strip().upper()
+
+        if not book_id or not member_id:
+            messagebox.showwarning(
+                "Missing Information",
+                "Please enter both Book ID and Member ID."
+            )
+            return
+
+        if not re.fullmatch(r"M\d{3,}", member_id):
+            messagebox.showerror(
+                "Invalid Member ID",
+                "Member ID must follow the format 'M001' (letter 'M' followed by digits)."
+            )
+            entry_member_id.focus()
+            return
+
+        member = find_member_by_id(member_id)
+        if member is None:
+            messagebox.showerror(
+                "Member Not Found",
+                f"No registered member found with ID '{member_id}' in member_data.json."
+            )
+            entry_member_id.focus()
+            return
+
+        member_name = " ".join(str(member.get("name", "")).split())
+        if not member_name:
+            messagebox.showerror(
+                "Invalid Member Record",
+                f"Member '{member_id}' does not have a valid name saved."
+            )
+            return
+
+        books = data_manager.read_books()
+        book = data_manager.find_book_by_id(books, book_id)
+
+        if book is None:
+            messagebox.showerror(
+                "Book Not Found",
+                f"No book found with ID '{book_id}'."
+            )
+            return
+
+        current_qty = data_manager.get_book_qty(book)
+        if current_qty <= 0:
+            messagebox.showerror(
+                "Out of Stock",
+                f"'{book['title']}' ({book_id}) has 0 copies left and cannot be borrowed."
+            )
+            return
+
+        if "borrowers" not in book or not isinstance(book["borrowers"], list):
+            book["borrowers"] = []
+
+        if "borrow_dates" not in book or not isinstance(book["borrow_dates"], dict):
+            book["borrow_dates"] = {}
+
+        if member_name.lower() in [b.lower() for b in book["borrowers"]]:
+            messagebox.showwarning(
+                "Duplicate Borrow",
+                f"{member_name} ({member_id}) has already borrowed a copy of '{book['title']}'."
+            )
+            return
+
+        today_date = datetime.now().strftime("%d/%m/%Y")
+        new_qty = current_qty - 1
+        book["quantity"] = new_qty
+        book["borrowed_quantity"] = int(book.get("borrowed_quantity", 0)) + 1
+        book["borrowers"].append(member_name)
+        book["borrow_dates"][member_name] = today_date
+        book["status"] = data_manager.determine_status(new_qty)
+
+        if data_manager.save_books(books):
+            messagebox.showinfo(
+                "Borrow Successful",
+                f"Book '{book['title']}' borrowed successfully!\n\n"
+                f"Member ID: {member_id}\n"
+                f"Member Name: {member_name}\n"
+                f"Borrow Date: {today_date}\n"
+                f"Available copies left: {new_qty}"
+            )
+            entry_book_id.delete(0, tk.END)
+            entry_member_id.delete(0, tk.END)
+            update_book_details(book, mode=current_view_mode["mode"])
+            if current_view_mode["mode"] == "borrowed":
+                show_borrowed_books()
+            else:
+                load_all_books()
+
+    def perform_return():
+        book_id = entry_book_id.get().strip().upper()
+        member_id = entry_member_id.get().strip().upper()
+
+        if not book_id:
+            messagebox.showwarning(
+                "Missing Information",
+                "Please select a book or enter the Book ID to return."
+            )
+            entry_book_id.focus()
+            return
+
+        books = data_manager.read_books()
+        book = data_manager.find_book_by_id(books, book_id)
+
+        if book is None:
+            messagebox.showerror(
+                "Book Not Found",
+                f"No book found with ID '{book_id}'."
+            )
+            return
+
+        borrowed_qty = int(book.get("borrowed_quantity", 0))
+        if borrowed_qty <= 0:
+            messagebox.showwarning(
+                "Return Error",
+                f"'{book['title']}' ({book_id}) has no borrowed copies to return."
+            )
+            return
+
+        borrowers_list = book.get("borrowers", [])
+        borrow_dates = book.get("borrow_dates", {})
+        matched_borrower = "-"
+        resolved_member_id = member_id
+
+        if member_id:
+            if not re.fullmatch(r"M\d{3,}", member_id):
+                messagebox.showerror(
+                    "Invalid Member ID",
+                    "Member ID must follow the format 'M001' (letter 'M' followed by digits)."
+                )
+                entry_member_id.focus()
+                return
+
+            member = find_member_by_id(member_id)
+            if member is None:
+                messagebox.showerror(
+                    "Member Not Found",
+                    f"No registered member found with ID '{member_id}' in member_data.json."
+                )
+                entry_member_id.focus()
+                return
+
+            member_name = " ".join(str(member.get("name", "")).split())
+            found_idx = next(
+                (i for i, b in enumerate(borrowers_list) if b.lower() == member_name.lower()),
+                None
+            )
+            if borrowers_list and found_idx is None:
+                messagebox.showerror(
+                    "Borrower Not Found",
+                    f"{member_name} ({member_id}) is not listed as a borrower for '{book['title']}'."
+                )
+                return
+            matched_borrower = borrowers_list.pop(found_idx) if found_idx is not None else member_name
+        elif isinstance(borrowers_list, list) and borrowers_list:
+            matched_borrower = borrowers_list.pop(0)
+            resolved_member_id = find_member_id(matched_borrower)
+
+        today_date = datetime.now().strftime("%d/%m/%Y")
+        matched_borrow_date = today_date
+        if isinstance(borrow_dates, dict) and matched_borrower in borrow_dates:
+            matched_borrow_date = format_date_only(borrow_dates.pop(matched_borrower), today_date)
+
+        confirm = messagebox.askyesno(
+            "Confirm Return",
+            f"Book: '{book['title']}' ({book_id})\n"
+            f"Borrower: {matched_borrower}"
+            f"{f' ({resolved_member_id})' if resolved_member_id and resolved_member_id != 'Not Linked' else ''}\n\n"
+            "Are you sure you want to return this book?"
+        )
+        if not confirm:
+            return
+
+        new_qty = data_manager.get_book_qty(book) + 1
+        book["quantity"] = new_qty
+        book["borrowed_quantity"] = borrowed_qty - 1
+        book["status"] = data_manager.determine_status(new_qty)
+
+        if data_manager.save_books(books):
+            data_manager.save_return_history(book, matched_borrower, matched_borrow_date, resolved_member_id)
+            messagebox.showinfo(
+                "Return Successful",
+                f"Book '{book['title']}' returned successfully!\n\n"
+                f"Returned By: {matched_borrower}"
+                f"{f' ({resolved_member_id})' if resolved_member_id and resolved_member_id != 'Not Linked' else ''}\n"
+                f"Available copies left: {new_qty}"
+            )
+            entry_book_id.delete(0, tk.END)
+            entry_member_id.delete(0, tk.END)
+            update_book_details(book, mode="all")
+            load_all_books()
+
+    styled_button(action_btn_row, "Borrow Book", perform_borrow).pack(
+        side="left", expand=True, fill="x", padx=(0, 5)
+    )
+    styled_button(
+        action_btn_row,
+        "Return Book",
+        perform_return,
+        bg_color=BROWN,
+        hover_color="#735A38"
+    ).pack(side="left", expand=True, fill="x", padx=(5, 0))
+
+    
+    # ---------------------------------
+    # TABLE VIEW SWITCHERS
+    # ---------------------------------
+    for label, cmd, col in [
+        ("All Books", load_all_books, PRIMARY),
+        ("Borrowed", show_borrowed_books, BROWN),
+        ("History", show_return_history, SIDEBAR)
+    ]:
+        btn = tk.Button(
+            filter_bar,
+            text=label,
+            command=lambda name=label, action=cmd: (
+                action(),
+                set_active_tab(name)
+            ),
+            bg=col,
+            fg=CARD,
+            activebackground=PRIMARY_HOVER,
+            activeforeground=CARD,
+            font=("Segoe UI", 8, "bold"),
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            padx=10,
+            pady=4,
+            cursor="hand2"
+        )
+        btn.pack(side="left", padx=(4, 0))
+        tab_buttons[label] = btn
+
+    # Load default tab
+    load_all_books()
+    set_active_tab("All Books")
