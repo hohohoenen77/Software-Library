@@ -467,7 +467,7 @@ def show_register_book(shared):
         # Check whether all required fields are completed.
         if not all([title, author, category, quantity_text]):
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Missing Information",
                 "Please fill in all fields."
             )
@@ -666,7 +666,7 @@ def show_register_book(shared):
 
         if not book_id:
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Select Book",
                 "Please select an existing book first."
             )
@@ -677,7 +677,7 @@ def show_register_book(shared):
 
         if target_book is None:
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Not Found",
                 "Book ID does not exist."
             )
@@ -727,7 +727,7 @@ def show_register_book(shared):
 
         if not book_id:
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Select Book",
                 "Please select a book first."
             )
@@ -738,7 +738,7 @@ def show_register_book(shared):
 
         if target_book is None:
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Not Found",
                 "Book ID does not exist."
             )
@@ -753,7 +753,7 @@ def show_register_book(shared):
         # Do not delete books with active borrowing records.
         if borrowed > 0 or borrowers:
 
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Cannot Delete",
                 "This book still has active borrowing records.\n"
                 "Please return the book first."
