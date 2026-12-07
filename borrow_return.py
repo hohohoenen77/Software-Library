@@ -744,7 +744,7 @@ def show_borrow_return(shared):
 
         # Validate Book ID presence and format
         if not book_id:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Missing Information",
                 "Please enter or select a Book ID first.",
                 parent=content
@@ -776,7 +776,7 @@ def show_borrow_return(shared):
 
         # Validate Member ID presence and format (M + 3 digits)
         if not member_id:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Missing Information",
                 "Please enter a Member ID (e.g., M001).",
                 parent=content
@@ -834,7 +834,7 @@ def show_borrow_return(shared):
 
         # Prevent the same member from borrowing duplicate copies
         if member_name.lower() in [b.lower() for b in book["borrowers"]]:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Duplicate Borrow",
                 f"{member_name} ({member_id}) has already borrowed a copy of '{book['title']}'.",
                 parent=content
@@ -880,7 +880,7 @@ def show_borrow_return(shared):
 
         # Validate Book ID presence and format
         if not book_id:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Missing Information",
                 "Please select a book or enter the Book ID to return.",
                 parent=content
@@ -912,7 +912,7 @@ def show_borrow_return(shared):
 
         borrowed_qty = int(book.get("borrowed_quantity", 0))
         if borrowed_qty <= 0:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Return Error",
                 f"'{book['title']}' ({book_id}) has no borrowed copies to return.",
                 parent=content
