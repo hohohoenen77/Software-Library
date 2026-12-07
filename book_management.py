@@ -1,11 +1,65 @@
+
 import tkinter as tk
 from tkinter import messagebox, ttk
+
+
+# =====================================
+# PARENT CLASS - BOOK MODULE
+# =====================================
+
+class BookModuleBase:
+    """Provides common operations for book management."""
+
+    @staticmethod
+    def safe_int(value, default=0):
+        # Safely convert values into integers.
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            return default
+
+    @staticmethod
+    def find_book(books, book_id):
+        # Search for a book using its ID.
+        target_id = str(book_id).strip().upper()
+
+        for book in books:
+            if str(book.get("id", "")).strip().upper() == target_id:
+                return book
+
+        return None
+
+
+# =====================================
+# CHILD CLASS - BOOK REGISTRATION
+# Inherits from BookModuleBase
+# =====================================
+
+class BookRegistrationHelper(BookModuleBase):
+
+    def generate_book_id(self, books, category):
+        """Generate a unique ID based on the book category."""
+
+        prefix = category.strip()[:3].upper()
+        existing_numbers = []
+
+        for book in books:
+            book_id = str(book.get("id", ""))
+
+            if book_id.startswith(prefix) and book_id[3:].isdigit():
+                existing_numbers.append(int(book_id[3:]))
+
+        next_number = max(existing_numbers) + 1 if existing_numbers else 1
+
+        return f"{prefix}{next_number:03d}"
+
 
 # =====================================
 # REGISTER BOOK
 # =====================================
 
 def show_register_book(shared):
+
     content = shared["content"]
     clear_content = shared["clear_content"]
     page_header = shared["page_header"]
@@ -25,7 +79,6 @@ def show_register_book(shared):
     PRIMARY = shared["PRIMARY"]
     BROWN = shared["BROWN"]
 
-    
     clear_content()
 
     page_header(
@@ -33,12 +86,19 @@ def show_register_book(shared):
         "Register, update, delete, search and display book records."
     )
 
+    # Read book records from the JSON file.
     books = data_manager.read_books()
+
+    # Create an object from the child class.
+    book_helper = BookRegistrationHelper()
 
     main_frame = tk.Frame(content, bg=BG)
     main_frame.pack(fill="both", expand=True)
 
+    # =====================================
     # LEFT: BOOK FORM
+    # =====================================
+
     form_frame = tk.Frame(
         main_frame,
         bg=CARD,
@@ -65,7 +125,7 @@ def show_register_book(shared):
         font=SMALL_FONT
     ).pack(anchor="w", padx=20, pady=(0, 10))
 
-    # VARIABLES
+    # FORM VARIABLES
     book_id_var = tk.StringVar()
     title_var = tk.StringVar()
     author_var = tk.StringVar()
@@ -77,6 +137,7 @@ def show_register_book(shared):
     order_var = tk.StringVar(value="Ascending")
 
     def create_field(label, variable, readonly=False):
+
         tk.Label(
             form_frame,
             text=label,
@@ -96,10 +157,16 @@ def show_register_book(shared):
             state="readonly" if readonly else "normal",
             readonlybackground="#EAE6DB"
         )
+
         entry.pack(fill="x", padx=20, ipady=5)
         return entry
 
-    id_entry = create_field("Book ID (Auto Generated)", book_id_var, readonly=True)
+    id_entry = create_field(
+        "Book ID (Auto Generated)",
+        book_id_var,
+        readonly=True
+    )
+
     create_field("Book Title", title_var)
     create_field("Author Name", author_var)
 
@@ -134,20 +201,14 @@ def show_register_book(shared):
 
     create_field("Available Quantity", quantity_var)
 
-    # GENERATE BOOK ID
+    # GENERATE BOOK ID USING THE CHILD CLASS
     def generate_book_id(category):
-        prefix = category.strip()[:3].upper()
-        existing_numbers = []
+        return book_helper.generate_book_id(books, category)
 
-        for book in books:
-            book_id = str(book.get("id", ""))
-            if book_id.startswith(prefix) and book_id[3:].isdigit():
-                existing_numbers.append(int(book_id[3:]))
-
-        next_number = max(existing_numbers) + 1 if existing_numbers else 1
-        return f"{prefix}{next_number:03d}"
-
+    # =====================================
     # RIGHT: BOOK TABLE
+    # =====================================
+
     table_frame = tk.Frame(
         main_frame,
         bg=CARD,
@@ -195,7 +256,7 @@ def show_register_book(shared):
     sort_by_dropdown = ttk.Combobox(
         sort_frame,
         textvariable=sort_by_var,
-        values=["Book ID", "Book Title","Author","Category"],
+        values=["Book ID", "Book Title", "Author", "Category"],
         state="readonly",
         width=13,
         font=SMALL_FONT
@@ -235,7 +296,13 @@ def show_register_book(shared):
         relief="solid",
         bd=1
     )
-    search_entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 8))
+    search_entry.pack(
+        side="left",
+        fill="x",
+        expand=True,
+        ipady=6,
+        padx=(0, 8)
+    )
 
     # TREEVIEW STYLE
     style = ttk.Style()
@@ -273,7 +340,12 @@ def show_register_book(shared):
     )
 
     tree_frame = tk.Frame(table_frame, bg=CARD)
-    tree_frame.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+    tree_frame.pack(
+        fill="both",
+        expand=True,
+        padx=18,
+        pady=(0, 18)
+    )
 
     columns = (
         "id",
@@ -317,12 +389,17 @@ def show_register_book(shared):
     tree.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
 
+    # =====================================
+    # REFRESH TABLE
+    # =====================================
+
     def refresh_table(keyword=""):
+
         tree.delete(*tree.get_children())
         keyword = keyword.strip().lower()
         shown_count = 0
 
-        # SORT BOOK RECORDS
+        # Match the selected sorting option with its dictionary key.
         sort_options = {
             "Book ID": "id",
             "Book Title": "title",
@@ -339,6 +416,7 @@ def show_register_book(shared):
         )
 
         for book in sorted_books:
+
             book_id = str(book.get("id", ""))
             title = str(book.get("title", ""))
             author = str(book.get("author", ""))
@@ -349,8 +427,10 @@ def show_register_book(shared):
             if keyword and keyword not in searchable:
                 continue
 
-            available = int(book.get("quantity", 0))
-            borrowed = int(book.get("borrowed_quantity", 0))
+            # Use inherited safe_int() to handle invalid quantity values.
+            available = book_helper.safe_int(book.get("quantity", 0))
+            borrowed = book_helper.safe_int(book.get("borrowed_quantity", 0))
+
             status = data_manager.determine_status(available)
 
             tree.insert(
@@ -366,19 +446,27 @@ def show_register_book(shared):
                     status
                 )
             )
+
             shown_count += 1
 
         count_label.config(
             text=f"Total books: {len(books)}  |  Showing: {shown_count}"
         )
 
+    # =====================================
+    # VALIDATE FORM
+    # =====================================
+
     def validate_form(allow_zero=False):
+
         title = " ".join(title_var.get().split())
         author = " ".join(author_var.get().split())
         category = category_var.get().strip()
         quantity_text = quantity_var.get().strip()
 
+        # Check whether all required fields are completed.
         if not all([title, author, category, quantity_text]):
+
             messagebox.showwarning(
                 "Missing Information",
                 "Please fill in all fields."
@@ -386,6 +474,7 @@ def show_register_book(shared):
             return None
 
         if len(title) < 2:
+
             messagebox.showerror(
                 "Invalid Title",
                 "Book Title must be at least 2 characters long."
@@ -393,15 +482,19 @@ def show_register_book(shared):
             return None
 
         if not any(ch.isalpha() for ch in author):
+
             messagebox.showerror(
                 "Invalid Author",
                 "Author Name must contain alphabetic characters."
             )
             return None
 
+        # Handle invalid quantity input.
         try:
             quantity = int(quantity_text)
-        except ValueError:
+
+        except (ValueError, TypeError):
+
             messagebox.showerror(
                 "Invalid Quantity",
                 "Quantity must be a whole number."
@@ -409,7 +502,9 @@ def show_register_book(shared):
             return None
 
         minimum = 0 if allow_zero else 1
+
         if quantity < minimum:
+
             messagebox.showerror(
                 "Invalid Quantity",
                 f"Quantity must be at least {minimum}."
@@ -422,7 +517,13 @@ def show_register_book(shared):
             "category": category,
             "quantity": quantity
         }
+
+    # =====================================
+    # CLEAR FORM
+    # =====================================
+
     def clear_form():
+
         book_id_var.set("")
         title_var.set("")
         author_var.set("")
@@ -435,19 +536,30 @@ def show_register_book(shared):
         if tree.selection():
             tree.selection_remove(tree.selection())
 
+    # =====================================
+    # REGISTER BOOK
+    # =====================================
+
     def register_book():
+
         data = validate_form()
+
         if data is None:
             return
 
         selected_id = book_id_var.get().strip().upper()
-        if selected_id and any(str(b.get("id", "")).strip().upper() == selected_id for b in books):
+
+        # Prevent duplicate Book IDs.
+        if selected_id and book_helper.find_book(books, selected_id):
+
             messagebox.showerror(
                 "Book ID Already Exists",
-                f"Book ID '{selected_id}' already exists.\nClick 'Clear Form' before registering a new book."
+                f"Book ID '{selected_id}' already exists.\n"
+                "Click 'Clear Form' before registering a new book."
             )
             return
 
+        # Check for duplicate books using title, author and category.
         duplicate_book = next(
             (
                 b for b in books
@@ -457,16 +569,20 @@ def show_register_book(shared):
             ),
             None
         )
+
         if duplicate_book is not None:
+
             messagebox.showerror(
                 "Duplicate Book",
-                f"'{data['title']}' by {data['author']} already exists under ID '{duplicate_book.get('id', '')}'."
+                f"'{data['title']}' by {data['author']} "
+                f"already exists under ID '{duplicate_book.get('id', '')}'."
             )
             return
 
         new_id = generate_book_id(data["category"])
 
-        if any(str(book.get("id", "")).strip().upper() == new_id.upper() for book in books):
+        if book_helper.find_book(books, new_id):
+
             messagebox.showerror(
                 "Duplicate Book ID",
                 f"Generated Book ID '{new_id}' already exists in records."
@@ -487,51 +603,84 @@ def show_register_book(shared):
 
         books.append(new_book)
 
-        if data_manager.save_books(books):
-            refresh_table(search_var.get())
-            clear_form()
-            messagebox.showinfo(
-                "Success",
-                f"Book registered successfully!\n\nBook ID: {new_id}"
+        # Save the new record and roll back if saving fails.
+        try:
+            if data_manager.save_books(books):
+
+                refresh_table(search_var.get())
+                clear_form()
+
+                messagebox.showinfo(
+                    "Success",
+                    f"Book registered successfully!\n\nBook ID: {new_id}"
+                )
+
+            else:
+                books.remove(new_book)
+
+        except (OSError, TypeError, ValueError) as err:
+
+            if new_book in books:
+                books.remove(new_book)
+
+            messagebox.showerror(
+                "Save Error",
+                f"Unable to register the book.\n{err}"
             )
-        else:
-            books.remove(new_book)
+
+    # =====================================
+    # SELECT BOOK
+    # =====================================
 
     def select_book(event=None):
+
         selected = tree.selection()
+
         if not selected:
             return
 
         values = tree.item(selected[0], "values")
+
         book_id_var.set(values[0])
         title_var.set(values[1])
         author_var.set(values[2])
         category_var.set(values[3])
         quantity_var.set(str(values[4]))
+
         id_entry.config(state="readonly")
 
     tree.bind("<<TreeviewSelect>>", select_book)
 
+    # =====================================
+    # UPDATE BOOK
+    # =====================================
+
     def update_book():
+
         data = validate_form(allow_zero=True)
+
         if data is None:
             return
 
         book_id = book_id_var.get().strip()
+
         if not book_id:
+
             messagebox.showwarning(
                 "Select Book",
                 "Please select an existing book first."
             )
             return
 
-        target_book = next(
-            (b for b in books if str(b.get("id", "")).lower() == book_id.lower()),
-            None
-        )
+        # Find the selected book using the inherited method.
+        target_book = book_helper.find_book(books, book_id)
 
         if target_book is None:
-            messagebox.showwarning("Not Found", "Book ID does not exist.")
+
+            messagebox.showwarning(
+                "Not Found",
+                "Book ID does not exist."
+            )
             return
 
         old_values = target_book.copy()
@@ -542,36 +691,72 @@ def show_register_book(shared):
         target_book["quantity"] = data["quantity"]
         target_book["status"] = data_manager.determine_status(data["quantity"])
 
-        if data_manager.save_books(books):
-            refresh_table(search_var.get())
-            clear_form()
-            messagebox.showinfo("Success", "Book updated successfully!")
-        else:
+        # Restore old data if the update cannot be saved.
+        try:
+            if data_manager.save_books(books):
+
+                refresh_table(search_var.get())
+                clear_form()
+
+                messagebox.showinfo(
+                    "Success",
+                    "Book updated successfully!"
+                )
+
+            else:
+                target_book.clear()
+                target_book.update(old_values)
+
+        except (OSError, TypeError, ValueError) as err:
+
             target_book.clear()
             target_book.update(old_values)
 
+            messagebox.showerror(
+                "Update Error",
+                f"Unable to update the book.\n{err}"
+            )
+
+    # =====================================
+    # DELETE BOOK
+    # =====================================
+
     def delete_book():
+
         book_id = book_id_var.get().strip()
+
         if not book_id:
-            messagebox.showwarning("Select Book", "Please select a book first.")
+
+            messagebox.showwarning(
+                "Select Book",
+                "Please select a book first."
+            )
             return
 
-        target_book = next(
-            (b for b in books if str(b.get("id", "")).lower() == book_id.lower()),
-            None
-        )
+        # Find the selected book using the inherited method.
+        target_book = book_helper.find_book(books, book_id)
 
         if target_book is None:
-            messagebox.showwarning("Not Found", "Book ID does not exist.")
+
+            messagebox.showwarning(
+                "Not Found",
+                "Book ID does not exist."
+            )
             return
 
-        borrowed = int(target_book.get("borrowed_quantity", 0))
+        borrowed = book_helper.safe_int(
+            target_book.get("borrowed_quantity", 0)
+        )
+
         borrowers = target_book.get("borrowers", [])
 
+        # Do not delete books with active borrowing records.
         if borrowed > 0 or borrowers:
+
             messagebox.showwarning(
                 "Cannot Delete",
-                "This book still has active borrowing records.\nPlease return the book first."
+                "This book still has active borrowing records.\n"
+                "Please return the book first."
             )
             return
 
@@ -579,29 +764,65 @@ def show_register_book(shared):
             "Confirm Delete",
             f"Are you sure you want to delete '{target_book.get('title', '')}'?"
         )
+
         if not confirm:
             return
 
         index = books.index(target_book)
         books.remove(target_book)
 
-        if data_manager.save_books(books):
-            refresh_table(search_var.get())
-            clear_form()
-            messagebox.showinfo("Success", "Book deleted successfully!")
-        else:
+        # Restore the record if saving the deletion fails.
+        try:
+            if data_manager.save_books(books):
+
+                refresh_table(search_var.get())
+                clear_form()
+
+                messagebox.showinfo(
+                    "Success",
+                    "Book deleted successfully!"
+                )
+
+            else:
+                books.insert(index, target_book)
+
+        except (OSError, TypeError, ValueError) as err:
+
             books.insert(index, target_book)
 
+            messagebox.showerror(
+                "Delete Error",
+                f"Unable to delete the book.\n{err}"
+            )
+
+    # =====================================
+    # SEARCH BOOK
+    # =====================================
+
     def search_book():
+
         refresh_table(search_var.get())
+
         if not tree.get_children():
-            messagebox.showinfo("Search Result", "No matching book record found.")
+
+            messagebox.showinfo(
+                "Search Result",
+                "No matching book record found."
+            )
+
+    # =====================================
+    # DISPLAY ALL BOOKS
+    # =====================================
 
     def display_all_books():
+
         search_var.set("")
         refresh_table()
 
-    search_entry.bind("<Return>", lambda event: search_book())
+    search_entry.bind(
+        "<Return>",
+        lambda event: search_book()
+    )
 
     styled_button(
         search_frame,
@@ -617,16 +838,28 @@ def show_register_book(shared):
         hover_color="#735A38"
     ).pack(side="left")
 
+    # =====================================
+    # FORM BUTTONS
+    # =====================================
+
     button_frame = tk.Frame(form_frame, bg=CARD)
     button_frame.pack(fill="x", padx=20, pady=(16, 10))
-    button_frame.grid_columnconfigure(0, weight=1, uniform="form_btns")
-    button_frame.grid_columnconfigure(1, weight=1, uniform="form_btns")
+
+    button_frame.grid_columnconfigure(
+        0, weight=1, uniform="form_btns"
+    )
+    button_frame.grid_columnconfigure(
+        1, weight=1, uniform="form_btns"
+    )
 
     styled_button(
         button_frame,
         "Register Book",
         register_book
-    ).grid(row=0, column=0, sticky="ew", padx=(0, 4), pady=4)
+    ).grid(
+        row=0, column=0, sticky="ew",
+        padx=(0, 4), pady=4
+    )
 
     styled_button(
         button_frame,
@@ -634,7 +867,10 @@ def show_register_book(shared):
         update_book,
         bg_color=BROWN,
         hover_color="#735A38"
-    ).grid(row=0, column=1, sticky="ew", padx=(4, 0), pady=4)
+    ).grid(
+        row=0, column=1, sticky="ew",
+        padx=(4, 0), pady=4
+    )
 
     styled_button(
         button_frame,
@@ -642,7 +878,10 @@ def show_register_book(shared):
         delete_book,
         bg_color="#8B4D42",
         hover_color="#713C34"
-    ).grid(row=1, column=0, sticky="ew", padx=(0, 4), pady=4)
+    ).grid(
+        row=1, column=0, sticky="ew",
+        padx=(0, 4), pady=4
+    )
 
     tk.Button(
         button_frame,
@@ -656,6 +895,10 @@ def show_register_book(shared):
         bd=0,
         pady=7,
         cursor="hand2"
-    ).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=4)
+    ).grid(
+        row=1, column=1, sticky="ew",
+        padx=(4, 0), pady=4
+    )
 
+    # Display all book records when the page opens.
     refresh_table()
