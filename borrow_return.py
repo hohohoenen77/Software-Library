@@ -110,7 +110,11 @@ class BorrowMemberLookup(BaseRecordHelper):
 
 
 def show_borrow_return(shared):
-    """Render the Borrow & Return interface and bind all user interactions."""
+    """
+    Build and display the Borrow & Return screen, including
+    input forms, details panel, and interactive book tables.
+    """
+    # Unpack shared dependencies and theme colours
     content = shared["content"]
     clear_content = shared["clear_content"]
     page_header = shared["page_header"]
@@ -132,6 +136,7 @@ def show_borrow_return(shared):
     PRIMARY = shared["PRIMARY"]
     PRIMARY_HOVER = shared["PRIMARY_HOVER"]
 
+    # Initialize member lookup helper instance
     member_helper = BorrowMemberLookup(member_file, load_members, content)
 
     clear_content()
@@ -140,7 +145,7 @@ def show_borrow_return(shared):
         "Borrow & Return Book",
         "Select a book or history row from the table to borrow, return, or view details."
     )
-
+    # Create main two-column layout
     main_columns = tk.Frame(content, bg=BG)
     main_columns.pack(fill="both", expand=True)
 
@@ -179,7 +184,7 @@ def show_borrow_return(shared):
         wraplength=310,
         justify="left"
     ).pack(anchor="w", padx=18, pady=(0, 10))
-
+# Book ID input field
     tk.Label(
         action_card,
         text="Book ID:",
@@ -197,7 +202,7 @@ def show_borrow_return(shared):
         bd=1
     )
     entry_book_id.pack(fill="x", padx=18, ipady=5, pady=(2, 10))
-
+# Member ID input field
     tk.Label(
         action_card,
         text="Member ID:",
