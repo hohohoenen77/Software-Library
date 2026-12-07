@@ -373,8 +373,8 @@ def show_register_book(shared):
         )
 
     def validate_form(allow_zero=False):
-        title = title_var.get().strip()
-        author = author_var.get().strip()
+        title = " ".join(title_var.get().split())
+        author = " ".join(author_var.get().split())
         category = category_var.get().strip()
         quantity_text = quantity_var.get().strip()
 
@@ -382,6 +382,20 @@ def show_register_book(shared):
             messagebox.showwarning(
                 "Missing Information",
                 "Please fill in all fields."
+            )
+            return None
+
+        if len(title) < 2:
+            messagebox.showerror(
+                "Invalid Title",
+                "Book Title must be at least 2 characters long."
+            )
+            return None
+
+        if not any(ch.isalpha() for ch in author):
+            messagebox.showerror(
+                "Invalid Author",
+                "Author Name must contain alphabetic characters."
             )
             return None
 
@@ -408,7 +422,6 @@ def show_register_book(shared):
             "category": category,
             "quantity": quantity
         }
-
     def clear_form():
         book_id_var.set("")
         title_var.set("")
@@ -427,11 +440,38 @@ def show_register_book(shared):
         if data is None:
             return
 
+        selected_id = book_id_var.get().strip().upper()
+        if selected_id and any(str(b.get("id", "")).strip().upper() == selected_id for b in books):
+            messagebox.showerror(
+                "Book ID Already Exists",
+                f"Book ID '{selected_id}' already exists.\nClick 'Clear Form' before registering a new book."
+            )
+            return
+
+        duplicate_book = next(
+            (
+                b for b in books
+                if str(b.get("title", "")).strip().lower() == data["title"].lower()
+                and str(b.get("author", "")).strip().lower() == data["author"].lower()
+                and str(b.get("category", "")).strip().lower() == data["category"].lower()
+            ),
+            None
+        )
+        if duplicate_book is not None:
+            messagebox.showerror(
+                "Duplicate Book",
+                f"'{data['title']}' by {data['author']} already exists under ID '{duplicate_book.get('id', '')}'."
+            )
+            return
+
         new_id = generate_book_id(data["category"])
 
-        while any(str(book.get("id", "")).upper() == new_id.upper() for book in books):
-            number = int(new_id[3:]) + 1
-            new_id = f"{new_id[:3]}{number:03d}"
+        if any(str(book.get("id", "")).strip().upper() == new_id.upper() for book in books):
+            messagebox.showerror(
+                "Duplicate Book ID",
+                f"Generated Book ID '{new_id}' already exists in records."
+            )
+            return
 
         new_book = {
             "id": new_id,
