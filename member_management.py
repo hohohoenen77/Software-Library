@@ -646,3 +646,6 @@ def show_member(shared):
     ).pack(fill="x", pady=4)
 
     refresh_table()
+    
+def load_members(member_file):
+    return MemberManager(member_file).load_members()
