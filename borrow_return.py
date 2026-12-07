@@ -1,7 +1,9 @@
 import tkinter as tk
 import re
+import json
+import os
 from datetime import datetime
-from tkinter import messagebox, ttk
+from tkinter import messagebox
 
 # =====================================
 # BORROW & RETURN (BY MEMBER ID)
@@ -13,8 +15,7 @@ def show_borrow_return(shared):
     page_header = shared["page_header"]
     data_manager = shared["data_manager"]
     load_members = shared["load_members"]
-    find_member_id = shared["find_member_id"]
-    styled_button = shared["styled_button"]
+    MEMBER_FILE = shared.get("MEMBER_FILE", "")
 
     BG = shared["BG"]
     CARD = shared["CARD"]
@@ -176,7 +177,7 @@ def show_borrow_return(shared):
 
     lbl_list_title = tk.Label(
         title_left,
-        text="📚  Available & Registered Books",
+        text="📚  Available & Registered Books (Ordered by Category)",
         bg=CARD,
         fg=SIDEBAR,
         font=CARD_TITLE_FONT
@@ -236,14 +237,56 @@ def show_borrow_return(shared):
     selected_row_frame = {"widget": None, "default_bg": CARD}
     current_view_mode = {"mode": "all"}  # "all", "borrowed", or "history"
 
+    def get_all_members():
+        try:
+            data = load_members()
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            pass
+
+        candidate_paths = [
+            MEMBER_FILE,
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "member_data.json"),
+            os.path.join(os.getcwd(), "member_data.json"),
+        ]
+
+        for path in candidate_paths:
+            if path and os.path.exists(path):
+                try:
+                    with open(path, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                        if isinstance(data, list) and data:
+                            return data
+                except Exception as err:
+                    messagebox.showerror(
+                        "Member File Error",
+                        f"Found member_data.json at:\n{path}\n\nBut failed to read it:\n{err}",
+                        parent=content
+                    )
+                    return []
+        return []
+
     def find_member_by_id(member_id):
-        """Look up a member record in member_data.json by Member ID."""
-        members = load_members()
+        """Safely look up a member record in member_data.json by Member ID."""
         target = member_id.strip().upper()
-        for member in members:
-            if str(member.get("id", "")).strip().upper() == target:
-                return member
+        for member in get_all_members():
+            if isinstance(member, dict):
+                if str(member.get("id", "")).strip().upper() == target:
+                    return member
         return None
+
+    def lookup_member_id_by_name(borrower_name):
+        """Find Member ID from member_data.json using borrower name."""
+        target_name = " ".join(str(borrower_name).split()).lower()
+        if not target_name:
+            return "Not Linked"
+        for member in get_all_members():
+            if isinstance(member, dict):
+                m_name = " ".join(str(member.get("name", "")).split()).lower()
+                if m_name == target_name:
+                    return str(member.get("id", "Not Linked")).strip()
+        return "Not Linked"
 
     def apply_grid_columns(grid_frame, specs):
         for col_idx in range(8):
@@ -280,9 +323,50 @@ def show_borrow_return(shared):
             return fallback
         return str(date_val).split()[0]
 
+    def parse_date_sort_key(date_val):
+        """Convert DD/MM/YYYY (or YYYY-MM-DD) into a date object for sorting newest first."""
+        clean_str = format_date_only(date_val, "")
+        for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+            try:
+                return datetime.strptime(clean_str, fmt).date()
+            except ValueError:
+                continue
+        return datetime.min.date()
+
+    def get_borrowers_for_book(item_data):
+        """Extract borrower names from 'borrowers' list (or fallback to 'borrow_dates' keys)."""
+        raw_list = item_data.get("borrowers")
+        if isinstance(raw_list, list) and raw_list:
+            return [str(b).strip() for b in raw_list if str(b).strip()]
+        raw_dates = item_data.get("borrow_dates")
+        if isinstance(raw_dates, dict) and raw_dates:
+            return [str(b).strip() for b in raw_dates.keys() if str(b).strip()]
+        return []
+
+    def lookup_member_id_by_name(borrower_name):
+        """Safely find Member ID from member_data.json using borrower name."""
+        target_name = " ".join(str(borrower_name).split()).lower()
+        if not target_name:
+            return "Not Linked"
+        try:
+            members = load_members()
+        except Exception:
+            members = []
+        for member in members:
+            m_name = " ".join(str(member.get("name", "")).split()).lower()
+            if m_name == target_name:
+                return str(member.get("id", "Not Linked")).strip()
+        return "Not Linked"
+
     def update_book_details(item_data, mode="all"):
         if item_data is None:
-            lbl_details_heading.config(text="📋  Book Details")
+            if mode == "borrowed":
+                lbl_details_heading.config(text="📖  Borrowed Book Details")
+            elif mode == "history":
+                lbl_details_heading.config(text="🕒  Return History Details")
+            else:
+                lbl_details_heading.config(text="📋  Book Details")
+
             lbl_details.config(
                 text="No record selected.\n\nClick any row in the table on the right\nto inspect full book or history details.",
                 fg=SUBTEXT
@@ -290,13 +374,12 @@ def show_borrow_return(shared):
             return
 
         # 1. HISTORY TAB DETAILS
-        # 1. HISTORY TAB DETAILS
         if mode == "history":
             lbl_details_heading.config(text="🕒  Return History Details")
             return_dt = format_date_only(item_data.get("return_date", "-"), "-")
             borrow_dt = format_date_only(item_data.get("borrow_date", "-"), return_dt)
             borrower_who = item_data.get("borrower", "-")
-            mem_id = item_data.get("member_id") or find_member_id(borrower_who)
+            mem_id = item_data.get("member_id") or lookup_member_id_by_name(borrower_who)
 
             lbl_details.config(
                 text=(
@@ -316,23 +399,23 @@ def show_borrow_return(shared):
         qty = data_manager.get_book_qty(item_data)
         borrowed_qty = int(item_data.get("borrowed_quantity", 0))
         status = item_data.get("status", "Available")
+        borrowers_list = get_borrowers_for_book(item_data)
 
         # 2. BORROWED TAB DETAILS
         if mode == "borrowed":
             lbl_details_heading.config(text="📖  Borrowed Book Details")
-            borrowers_list = item_data.get("borrowers", [])
 
             if borrowers_list:
                 borrower_lines = []
                 for name in borrowers_list:
-                    mem_id = find_member_id(name)
-                    if mem_id != "Not Linked":
+                    mem_id = lookup_member_id_by_name(name)
+                    if mem_id and mem_id != "Not Linked":
                         borrower_lines.append(f"  • {mem_id} - {name}")
                     else:
                         borrower_lines.append(f"  • {name}")
-                borrowers_block = "Borrowers:\n" + "\n".join(borrower_lines)
+                borrowers_block = "Borrower:\n" + "\n".join(borrower_lines)
             else:
-                borrowers_block = "Borrowers:\n  • None"
+                borrowers_block = "Borrower:\n  • None"
 
             lbl_details.config(
                 text=(
@@ -364,7 +447,9 @@ def show_borrow_return(shared):
             fg=TEXT
         )
 
-    def select_row(row_frame, orig_bg, item_data, mode="all"):
+    def select_row(row_frame, orig_bg, item_data, mode=None):
+        active_mode = mode if mode is not None else current_view_mode["mode"]
+
         if selected_row_frame["widget"] is not None and selected_row_frame["widget"].winfo_exists():
             prev = selected_row_frame["widget"]
             prev_bg = selected_row_frame["default_bg"]
@@ -380,11 +465,71 @@ def show_borrow_return(shared):
         selected_row_frame["widget"] = row_frame
         selected_row_frame["default_bg"] = orig_bg
 
-        if mode != "history":
+        if active_mode != "history":
             entry_book_id.delete(0, tk.END)
             entry_book_id.insert(0, item_data.get("id", ""))
 
-        update_book_details(item_data, mode=mode)
+        update_book_details(item_data, mode=active_mode)
+
+    def create_book_row(idx, item_data, col_specs, mode):
+        row_bg = CARD if idx % 2 == 0 else FIELD_BG
+        book_id = item_data.get("id", "")
+
+        row_frame = tk.Frame(books_container, bg=row_bg, cursor="hand2")
+        row_frame.pack(fill="x")
+        apply_grid_columns(row_frame, col_specs)
+
+        if mode == "history":
+            ret_date = format_date_only(item_data.get("return_date", "-"), "-")
+            bor_date = format_date_only(item_data.get("borrow_date", "-"), ret_date)
+            b_name = item_data.get("borrower", "-")
+            b_id = item_data.get("member_id") or lookup_member_id_by_name(b_name)
+            borrower_display = f"{b_id} - {b_name}" if b_id and b_id != "Not Linked" else b_name
+
+            row_cells = [
+                (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
+                (truncate_text(item_data.get("title", ""), 25), "w", TEXT, ("Segoe UI", 9)),
+                (truncate_text(borrower_display, 18), "w", SIDEBAR, ("Segoe UI", 9, "bold")),
+                (bor_date, "center", SUBTEXT, ("Segoe UI", 9)),
+                (ret_date, "center", BROWN, ("Segoe UI", 9, "bold"))
+            ]
+        else:
+            qty = data_manager.get_book_qty(item_data)
+            status_col = item_data.get("status", "Available")
+            status_color = PRIMARY if status_col.lower() == "available" and qty > 0 else "#8B4D42"
+
+            row_cells = [
+                (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
+                (truncate_text(item_data.get("title", ""), 26), "w", TEXT, ("Segoe UI", 9)),
+                (truncate_text(item_data.get("author", ""), 18), "w", SUBTEXT, ("Segoe UI", 9)),
+                (truncate_text(item_data.get("category", ""), 13), "w", SUBTEXT, ("Segoe UI", 9)),
+                (str(qty), "center", TEXT, ("Segoe UI", 9, "bold")),
+                (status_col, "center", status_color, ("Segoe UI", 9, "bold"))
+            ]
+
+        for col_idx, (val, anchor, fg_col, fnt) in enumerate(row_cells):
+            cell = tk.Label(
+                row_frame,
+                text=val,
+                bg=row_bg,
+                fg=fg_col,
+                font=fnt,
+                anchor=anchor,
+                padx=8,
+                pady=9
+            )
+            cell.grid(row=0, column=col_idx, sticky="nsew")
+            cell.bind(
+                "<Button-1>",
+                lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
+            )
+
+        row_frame.bind(
+            "<Button-1>",
+            lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
+        )
+
+        tk.Frame(books_container, bg=BORDER, height=1).pack(fill="x")
 
     def render_table(records_list, mode="all"):
         current_view_mode["mode"] = mode
@@ -428,77 +573,14 @@ def show_borrow_return(shared):
             return
 
         for idx, item_data in enumerate(records_list):
-            row_bg = CARD if idx % 2 == 0 else FIELD_BG
-            book_id = item_data.get("id", "")
+            create_book_row(idx, item_data, col_specs, mode)
 
-            row_frame = tk.Frame(books_container, bg=row_bg, cursor="hand2")
-            row_frame.pack(fill="x")
-            apply_grid_columns(row_frame, col_specs)
-
-            if is_history:
-                ret_date = format_date_only(item_data.get("return_date", "-"), "-")
-                bor_date = format_date_only(item_data.get("borrow_date", "-"), ret_date)
-                b_name = item_data.get("borrower", "-")
-                b_id = item_data.get("member_id") or find_member_id(b_name)
-                borrower_display = f"{b_id} - {b_name}" if b_id and b_id != "Not Linked" else b_name
-
-                row_cells = [
-                    (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
-                    (truncate_text(item_data.get("title", ""), 25), "w", TEXT, ("Segoe UI", 9)),
-                    (truncate_text(borrower_display, 18), "w", SIDEBAR, ("Segoe UI", 9, "bold")),
-                    (bor_date, "center", SUBTEXT, ("Segoe UI", 9)),
-                    (ret_date, "center", BROWN, ("Segoe UI", 9, "bold"))
-                ]
-                
-            else:
-                qty = data_manager.get_book_qty(item_data)
-                status_col = item_data.get("status", "Available")
-                status_color = PRIMARY if status_col.lower() == "available" and qty > 0 else "#8B4D42"
-
-                row_cells = [
-                    (book_id, "center", SIDEBAR, ("Segoe UI", 9, "bold")),
-                    (truncate_text(item_data.get("title", ""), 26), "w", TEXT, ("Segoe UI", 9)),
-                    (truncate_text(item_data.get("author", ""), 18), "w", SUBTEXT, ("Segoe UI", 9)),
-                    (truncate_text(item_data.get("category", ""), 13), "w", SUBTEXT, ("Segoe UI", 9)),
-                    (str(qty), "center", TEXT, ("Segoe UI", 9, "bold")),
-                    (status_col, "center", status_color, ("Segoe UI", 9, "bold"))
-                ]
-
-            for col_idx, (val, anchor, fg_col, fnt) in enumerate(row_cells):
-                cell = tk.Label(
-                    row_frame,
-                    text=val,
-                    bg=row_bg,
-                    fg=fg_col,
-                    font=fnt,
-                    anchor=anchor,
-                    padx=8,
-                    pady=9
-                )
-                cell.grid(row=0, column=col_idx, sticky="nsew")
-                cell.bind(
-                    "<Button-1>",
-                    lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
-                )
-
-            row_frame.bind(
-                "<Button-1>",
-                lambda e, rf=row_frame, bg=row_bg, bk=item_data, m=mode: select_row(rf, bg, bk, m)
-            )
-
-            tk.Frame(books_container, bg=BORDER, height=1).pack(fill="x")
-
+        canvas.yview_moveto(0)
 
     # ---------------------------------
     # ACTIVE TAB BUTTON STYLE
     # ---------------------------------
     tab_buttons = {}
-
-    tab_colors = {
-        "All Books": PRIMARY,
-        "Borrowed": BROWN,
-        "History": SIDEBAR
-    }
 
     def set_active_tab(active_name):
         for name, button in tab_buttons.items():
@@ -519,67 +601,94 @@ def show_borrow_return(shared):
                     pady=4
                 )
 
-
     # ---------------------------------
     # TABLE VIEW SWITCHERS
     # ---------------------------------
     def load_all_books():
-        lbl_list_title.config(text="📚  Available & Registered Books")
+        set_active_tab("All Books")
+        lbl_list_title.config(text="📚  Available & Registered Books (Ordered by Category)")
         books = data_manager.read_books()
-        render_table(books, mode="all")
+        sorted_books = sorted(
+            books,
+            key=lambda b: (
+                str(b.get("category", "")).strip().lower(),
+                str(b.get("id", "")).strip().lower()
+            )
+        )
+        render_table(sorted_books, mode="all")
+        update_book_details(None, mode="all")
 
     def show_borrowed_books():
+        set_active_tab("Borrowed")
         lbl_list_title.config(text="📖  Currently Borrowed Books")
         books = data_manager.read_books()
-        borrowed = [b for b in books if int(b.get("borrowed_quantity", 0)) > 0]
+        borrowed = [
+            b for b in books
+            if int(b.get("borrowed_quantity", 0)) > 0 or len(get_borrowers_for_book(b)) > 0
+        ]
         render_table(borrowed, mode="borrowed")
-        if not borrowed:
-            messagebox.showinfo("Borrowed Books", "There are currently no borrowed books!")
+        if borrowed:
+            update_book_details(borrowed[0], mode="borrowed")
+        else:
+            update_book_details(None, mode="borrowed")
+            messagebox.showinfo("Borrowed Books", "There are currently no borrowed books!", parent=content)
 
     def show_return_history():
-        lbl_list_title.config(text="🕒  Book Return History")
+        set_active_tab("History")
+        lbl_list_title.config(text="🕒  Book Return History (Newest to Oldest)")
         history = data_manager.view_return_history()
-        render_table(history, mode="history")
-        if not history:
-            messagebox.showinfo("Return History", "No return history available!")
+        sorted_history = sorted(
+            history,
+            key=lambda r: (
+                parse_date_sort_key(r.get("return_date")),
+                parse_date_sort_key(r.get("borrow_date"))
+            ),
+            reverse=True
+        )
+        render_table(sorted_history, mode="history")
+        if sorted_history:
+            update_book_details(sorted_history[0], mode="history")
+        else:
+            update_book_details(None, mode="history")
+            messagebox.showinfo("Return History", "No return history available!", parent=content)
 
     # ---------------------------------
     # BORROW & RETURN ACTIONS (BY MEMBER ID)
     # ---------------------------------
+    def find_member_by_id(member_id):
+            """Safely look up a member record in member_data.json by Member ID."""
+            target = member_id.strip().upper()
+            try:
+                members = load_members()
+            except Exception:
+                members = []
+
+            for member in members:
+                if isinstance(member, dict):
+                    if str(member.get("id", "")).strip().upper() == target:
+                        return member
+            return None
+
     def perform_borrow():
         book_id = entry_book_id.get().strip().upper()
         member_id = entry_member_id.get().strip().upper()
 
-        if not book_id or not member_id:
+        if not book_id:
             messagebox.showwarning(
                 "Missing Information",
-                "Please enter both Book ID and Member ID."
+                "Please enter or select a Book ID first.",
+                parent=content
             )
+            entry_book_id.focus()
             return
 
         if not re.fullmatch(r"M\d{3,}", member_id):
             messagebox.showerror(
                 "Invalid Member ID",
-                "Member ID must follow the format 'M001' (letter 'M' followed by digits)."
+                "Member ID must follow the format 'M001' (letter 'M' followed by digits).",
+                parent=content
             )
             entry_member_id.focus()
-            return
-
-        member = find_member_by_id(member_id)
-        if member is None:
-            messagebox.showerror(
-                "Member Not Found",
-                f"No registered member found with ID '{member_id}' in member_data.json."
-            )
-            entry_member_id.focus()
-            return
-
-        member_name = " ".join(str(member.get("name", "")).split())
-        if not member_name:
-            messagebox.showerror(
-                "Invalid Member Record",
-                f"Member '{member_id}' does not have a valid name saved."
-            )
             return
 
         books = data_manager.read_books()
@@ -587,16 +696,58 @@ def show_borrow_return(shared):
 
         if book is None:
             messagebox.showerror(
-                "Book Not Found",
-                f"No book found with ID '{book_id}'."
+                "Book ID Does Not Exist",
+                f"Book ID '{book_id}' does not exist in library_data.json.",
+                parent=content
             )
+            entry_book_id.focus()
+            return
+
+        if not member_id:
+            messagebox.showwarning(
+                "Missing Information",
+                "Please enter a Member ID (e.g., M001).",
+                parent=content
+            )
+            entry_member_id.focus()
+            return
+
+        if not re.fullmatch(r"M\d{3,}", member_id):
+            messagebox.showerror(
+                "Invalid Member ID",
+                "Member ID must follow the format 'M001' (letter 'M' followed by digits).",
+                parent=content
+            )
+            entry_member_id.focus()
+            return
+
+        member = find_member_by_id(member_id)
+        if member is None:
+            messagebox.showerror(
+                "Member ID Does Not Exist",
+                f"Member ID '{member_id}' does not exist in member_data.json.",
+                parent=content
+            )
+            entry_member_id.focus()
             return
 
         current_qty = data_manager.get_book_qty(book)
-        if current_qty <= 0:
+        status_text = str(book.get("status", "")).strip().lower()
+        if current_qty <= 0 or status_text == "borrowed":
             messagebox.showerror(
-                "Out of Stock",
-                f"'{book['title']}' ({book_id}) has 0 copies left and cannot be borrowed."
+                "Book Out of Stock",
+                f"Cannot borrow '{book.get('title', '')}' ({book_id}).\n\n"
+                "All copies have been borrowed out (0 copies available).",
+                parent=content
+            )
+            return
+
+        member_name = " ".join(str(member.get("name", "")).split())
+        if not member_name:
+            messagebox.showerror(
+                "Invalid Member Record",
+                f"Member '{member_id}' does not have a valid name saved.",
+                parent=content
             )
             return
 
@@ -609,7 +760,8 @@ def show_borrow_return(shared):
         if member_name.lower() in [b.lower() for b in book["borrowers"]]:
             messagebox.showwarning(
                 "Duplicate Borrow",
-                f"{member_name} ({member_id}) has already borrowed a copy of '{book['title']}'."
+                f"{member_name} ({member_id}) has already borrowed a copy of '{book['title']}'.",
+                parent=content
             )
             return
 
@@ -628,16 +780,18 @@ def show_borrow_return(shared):
                 f"Member ID: {member_id}\n"
                 f"Member Name: {member_name}\n"
                 f"Borrow Date: {today_date}\n"
-                f"Available copies left: {new_qty}"
+                f"Available copies left: {new_qty}",
+                parent=content
             )
             entry_book_id.delete(0, tk.END)
             entry_member_id.delete(0, tk.END)
-            update_book_details(book, mode=current_view_mode["mode"])
             if current_view_mode["mode"] == "borrowed":
                 show_borrowed_books()
+                update_book_details(book, mode="borrowed")
             else:
                 load_all_books()
-
+                update_book_details(book, mode="all")
+                
     def perform_return():
         book_id = entry_book_id.get().strip().upper()
         member_id = entry_member_id.get().strip().upper()
@@ -645,9 +799,19 @@ def show_borrow_return(shared):
         if not book_id:
             messagebox.showwarning(
                 "Missing Information",
-                "Please select a book or enter the Book ID to return."
+                "Please select a book or enter the Book ID to return.",
+                parent=content
             )
             entry_book_id.focus()
+            return
+
+        if not re.fullmatch(r"M\d{3,}", member_id):
+            messagebox.showerror(
+                "Invalid Member ID",
+                "Member ID must follow the format 'M001' (letter 'M' followed by digits).",
+                parent=content
+            )
+            entry_member_id.focus()
             return
 
         books = data_manager.read_books()
@@ -655,16 +819,19 @@ def show_borrow_return(shared):
 
         if book is None:
             messagebox.showerror(
-                "Book Not Found",
-                f"No book found with ID '{book_id}'."
+                "Book ID Does Not Exist",
+                f"Book ID '{book_id}' does not exist in the library records.",
+                parent=content
             )
+            entry_book_id.focus()
             return
 
         borrowed_qty = int(book.get("borrowed_quantity", 0))
         if borrowed_qty <= 0:
             messagebox.showwarning(
                 "Return Error",
-                f"'{book['title']}' ({book_id}) has no borrowed copies to return."
+                f"'{book['title']}' ({book_id}) has no borrowed copies to return.",
+                parent=content
             )
             return
 
@@ -674,10 +841,11 @@ def show_borrow_return(shared):
         resolved_member_id = member_id
 
         if member_id:
-            if not re.fullmatch(r"M\d{3,}", member_id):
+            if not re.fullmatch(r"M\d{3}", member_id):
                 messagebox.showerror(
                     "Invalid Member ID",
-                    "Member ID must follow the format 'M001' (letter 'M' followed by digits)."
+                    "Member ID must follow the format 'M001' (letter 'M' followed by 3 digits).",
+                    parent=content
                 )
                 entry_member_id.focus()
                 return
@@ -685,8 +853,9 @@ def show_borrow_return(shared):
             member = find_member_by_id(member_id)
             if member is None:
                 messagebox.showerror(
-                    "Member Not Found",
-                    f"No registered member found with ID '{member_id}' in member_data.json."
+                    "Member ID Does Not Exist",
+                    f"Member ID '{member_id}' does not exist in member records.",
+                    parent=content
                 )
                 entry_member_id.focus()
                 return
@@ -699,13 +868,14 @@ def show_borrow_return(shared):
             if borrowers_list and found_idx is None:
                 messagebox.showerror(
                     "Borrower Not Found",
-                    f"{member_name} ({member_id}) is not listed as a borrower for '{book['title']}'."
+                    f"{member_name} ({member_id}) is not listed as a borrower for '{book['title']}'.",
+                    parent=content
                 )
                 return
             matched_borrower = borrowers_list.pop(found_idx) if found_idx is not None else member_name
         elif isinstance(borrowers_list, list) and borrowers_list:
             matched_borrower = borrowers_list.pop(0)
-            resolved_member_id = find_member_id(matched_borrower)
+            resolved_member_id = lookup_member_id_by_name(matched_borrower)
 
         today_date = datetime.now().strftime("%d/%m/%Y")
         matched_borrow_date = today_date
@@ -717,7 +887,8 @@ def show_borrow_return(shared):
             f"Book: '{book['title']}' ({book_id})\n"
             f"Borrower: {matched_borrower}"
             f"{f' ({resolved_member_id})' if resolved_member_id and resolved_member_id != 'Not Linked' else ''}\n\n"
-            "Are you sure you want to return this book?"
+            "Are you sure you want to return this book?",
+            parent=content
         )
         if not confirm:
             return
@@ -734,25 +905,46 @@ def show_borrow_return(shared):
                 f"Book '{book['title']}' returned successfully!\n\n"
                 f"Returned By: {matched_borrower}"
                 f"{f' ({resolved_member_id})' if resolved_member_id and resolved_member_id != 'Not Linked' else ''}\n"
-                f"Available copies left: {new_qty}"
+                f"Available copies left: {new_qty}",
+                parent=content
             )
             entry_book_id.delete(0, tk.END)
             entry_member_id.delete(0, tk.END)
-            update_book_details(book, mode="all")
             load_all_books()
+            update_book_details(book, mode="all")
 
-    styled_button(action_btn_row, "Borrow Book", perform_borrow).pack(
-        side="left", expand=True, fill="x", padx=(0, 5)
-    )
-    styled_button(
+    btn_borrow = tk.Button(
         action_btn_row,
-        "Return Book",
-        perform_return,
-        bg_color=BROWN,
-        hover_color="#735A38"
-    ).pack(side="left", expand=True, fill="x", padx=(5, 0))
+        text="Borrow Book",
+        command=perform_borrow,
+        bg=PRIMARY,
+        fg=CARD,
+        activebackground=PRIMARY_HOVER,
+        activeforeground=CARD,
+        font=("Segoe UI", 10, "bold"),
+        relief="raised",
+        bd=1,
+        pady=7,
+        cursor="hand2"
+    )
+    btn_borrow.pack(side="left", expand=True, fill="x", padx=(0, 5))
 
-    
+    btn_return = tk.Button(
+        action_btn_row,
+        text="Return Book",
+        command=perform_return,
+        bg=BROWN,
+        fg=CARD,
+        activebackground="#735A38",
+        activeforeground=CARD,
+        font=("Segoe UI", 10, "bold"),
+        relief="raised",
+        bd=1,
+        pady=7,
+        cursor="hand2"
+    )
+    btn_return.pack(side="left", expand=True, fill="x", padx=(5, 0))
+
     # ---------------------------------
     # TABLE VIEW SWITCHERS
     # ---------------------------------
@@ -764,10 +956,7 @@ def show_borrow_return(shared):
         btn = tk.Button(
             filter_bar,
             text=label,
-            command=lambda name=label, action=cmd: (
-                action(),
-                set_active_tab(name)
-            ),
+            command=cmd,
             bg=col,
             fg=CARD,
             activebackground=PRIMARY_HOVER,
@@ -785,4 +974,3 @@ def show_borrow_return(shared):
 
     # Load default tab
     load_all_books()
-    set_active_tab("All Books")
