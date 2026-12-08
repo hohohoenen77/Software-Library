@@ -1,8 +1,8 @@
-import tkinter as tk
+import tkinter as tk    #Import GUI Library as tk
 from tkinter import messagebox, ttk
 import json
-import os
-import re
+import os   #Check if file exists
+import re   #Regular Expression for validating email and phone number
 
 # =====================================
 # MEMBER MANAGEMENT 
@@ -14,7 +14,7 @@ Member Management Class
 Handles loading, saving and generating
 member information.
 """
-class MemberManager:
+class MemberManager: 
 
     def __init__(self, member_file):
         self.__member_file = member_file
@@ -25,9 +25,10 @@ class MemberManager:
         
         try:
             with open(self.__member_file, "r", encoding="utf-8") as file:
-                data = json.load(file)
-        
-            if not isinstance(data, list):
+                data = json.load(file) #With can be used to open a file and automatically close it after the block of code is executed.
+
+            #Check whether the data is a list
+            if not isinstance(data, list):#isinstance() function is used to check if the data is a list or not.
                 messagebox.showerror(
                     "File Error",
                     "Member data must be stored as a list."
@@ -96,6 +97,7 @@ class MemberManager:
         return new_id
 
 
+#shared is a dictionary that contains various shared resources and configurations used in the member management interface.
 def show_member(shared):
     content = shared["content"]
     clear_content = shared["clear_content"]
@@ -105,6 +107,8 @@ def show_member(shared):
     MEMBER_FILE = shared["MEMBER_FILE"]
     member_manager = MemberManager(MEMBER_FILE)
 
+    # Define color and font variables from the shared dictionary
+    # For consistency in the UI design.
     BG = shared["BG"]
     CARD = shared["CARD"]
     BORDER = shared["BORDER"]
@@ -125,6 +129,7 @@ def show_member(shared):
         "Register, Update, Delete and Search Library Members."
     )
 
+    # Load existing members from the JSON file
     members = member_manager.load_members()
 
     main_frame = tk.Frame(content, bg=BG)
@@ -139,15 +144,15 @@ def show_member(shared):
         width=310
     )
     left_frame.pack(side="left", fill="y", padx=(0, 18))
-    left_frame.pack_propagate(False)
+    left_frame.pack_propagate(False) #Close the function automatically adjust 
 
     tk.Label(
         left_frame,
         text="👤  Member Information",
         bg=CARD,
-        fg=SIDEBAR,
+        fg=SIDEBAR, #Text Colour
         font=CARD_TITLE_FONT
-    ).pack(anchor="w", padx=20, pady=(20, 5))
+    ).pack(anchor="w", padx=20, pady=(20, 5)) #anchor="w"-->文字靠左   padx左右留白  pady上面留白，下面留白 
 
     tk.Label(
         left_frame,
@@ -173,7 +178,7 @@ def show_member(shared):
             bg=FIELD_BG,
             fg=TEXT,
             font=FONT,
-            relief="solid",
+            relief="solid", #实线边
             bd=1,
             insertbackground=TEXT
         )
@@ -198,8 +203,8 @@ def show_member(shared):
         font=FONT,
         relief="solid",
         bd=1,
-        state="readonly",
-        readonlybackground="#EAE6DB"
+        state="readonly", #不可以输入
+        readonlybackground="#EAE6DB" 
     )
     id_entry.pack(fill="x", padx=20, ipady=7)
 
@@ -208,13 +213,13 @@ def show_member(shared):
     create_field("Email Address", "email")
 
     def set_member_id(member_id):
-        id_entry.config(state="normal")
+        id_entry.config(state="normal")#normal --> can edit
         id_entry.delete(0, tk.END)
         id_entry.insert(0, member_id)
         id_entry.config(state="readonly")
 
     def get_member_id():
-        return id_entry.get().strip()
+        return id_entry.get().strip() #strip --> 去掉空格
 
     def clear_form():
         set_member_id("")
@@ -252,7 +257,7 @@ def show_member(shared):
             )
             return False
 
-        if not re.fullmatch(r"\+?[0-9]{8,15}", data["phone"]):
+        if not re.fullmatch(r"\+?[0-9]{8,15}", data["phone"]): #\+?-->can have + infront
             messagebox.showerror(
                 "Invalid Phone Number",
                 "Please enter a valid phone number (8-15 digits)."
@@ -369,7 +374,7 @@ def show_member(shared):
         columns=columns,
         show="headings",
         style="Member.Treeview",
-        selectmode="browse"
+        selectmode="browse" #only can choose 1 row to update or delete
     )
 
     member_table.heading("id", text="Member ID")
@@ -437,7 +442,7 @@ def show_member(shared):
         form_fields["email"].delete(0, tk.END)
         form_fields["email"].insert(0, values[3])
 
-    member_table.bind(
+    member_table.bind( #Connect Event & Function
         "<<TreeviewSelect>>",
         select_member
     )
@@ -596,7 +601,7 @@ def show_member(shared):
                 )    
 
     search_entry.bind(
-        "<Return>",
+        "<Return>", #Enter
         lambda event: search_member()
     )
 
@@ -646,6 +651,3 @@ def show_member(shared):
     ).pack(fill="x", pady=4)
 
     refresh_table()
-    
-def load_members(member_file):
-    return MemberManager(member_file).load_members()
