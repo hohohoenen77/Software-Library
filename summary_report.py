@@ -138,10 +138,8 @@ def show_library_summary():
 def show_detailed_report():
     #load data
     books = data_manager.read_books()
-    members = load_json_file(MEMBER_FILE)
     returns = data_manager.view_return_history()
     fines = load_json_file(FINE_FILE)
-    payments = load_json_file(PAYMENT_HISTORY_FILE)
 
     """
     Useful insights
@@ -164,20 +162,6 @@ def show_detailed_report():
         borrow_counts.items(),
         key=lambda item: item[1],
         reverse=True)[:3]
-
-
-    outstanding_by_member = {}
-    for f in fines:
-        balance = float(f.get("balance", 0))
-        if balance > 0:
-            member_id = f.get("member_id", "")
-            outstanding_by_member[member_id] = outstanding_by_member.get(member_id, 0) + balance
-
-    outstanding_members = sorted(
-        outstanding_by_member.items(),
-        key=lambda item: item[1],
-        reverse=True
-        )
 
     
     out_of_stock = [b for b in books if data_manager.get_book_qty(b) == 0]
@@ -288,4 +272,3 @@ def create_small_card(title, description, parent=None):
 def create_box(parent, value, label, columnNo, rowNo):
     card = StatCard(parent, value, label)
     card.grid(row=rowNo, column=columnNo, sticky="nsew", pady=15, ipady=15)
-
