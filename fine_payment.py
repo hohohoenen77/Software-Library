@@ -3,12 +3,7 @@ from tkinter import messagebox, ttk
 from datetime import datetime
 import json
 import os
-import re
-
-# =====================================
-# FINE & PAYMENT MODULE (HLE)
-# =====================================
-
+ 
 def load_json_file(filepath):
     if not os.path.exists(filepath):
         return []
@@ -40,11 +35,7 @@ def save_json_file(filepath, data):
         )
         return False
 
-
-# =====================================
 # FINE MANAGER CLASS (ENCAPSULATION)
-# =====================================
-
 class JSONFileManager:
 
     def __init__(self, file_path):
@@ -85,25 +76,17 @@ def parse_fine_date(date_value):
 def calculate_fine(total_days):
     """
     Calculate fine based on total borrowing days.
-
     First 7 days       : Free
     Day 8 to Day 14    : RM0.50 per day
     Day 15 onwards     : RM1.00 per day
     """
-
     if total_days <= 7:
         return 0.00
-
     elif total_days <= 14:
         return round((total_days - 7) * 0.50, 2)
-
     else:
         return round(
-            3.50 + (total_days - 14) * 1.00,
-            2
-        )
-
-
+            3.50 + (total_days - 14) * 1.00, 2)
 
 def generate_fine_id(records):
 
@@ -142,8 +125,9 @@ def sync_fine_records(shared):
         borrower,
         borrow_date,
         end_date,
-        is_returned=False
+        is_returned=False #default to False for borrowed books
     ):
+        #Convert borrow_date and end_date to date objects
         borrow_dt = parse_fine_date(borrow_date)
         end_dt = parse_fine_date(end_date)
 
@@ -309,7 +293,7 @@ def show_fine_payment(shared):
         highlightthickness=1
     )
 
-    left_frame.pack(side="left", fill="y", padx=(0, 18))
+    left_frame.pack(side="left", fill="both", padx=(0, 18))
     left_frame.pack_propagate(False)
 
     tk.Label(
@@ -338,7 +322,7 @@ def show_fine_payment(shared):
             bg=CARD,
             fg=TEXT,
             font=("Segoe UI", 10, "bold")
-        ).pack(anchor="w", padx=20, pady=(8, 3))
+        ).pack(anchor="w", padx=20, pady=(4, 2))
 
         entry = tk.Entry(
             left_frame,
@@ -350,7 +334,7 @@ def show_fine_payment(shared):
             state="readonly" if readonly else "normal"
         )
 
-        entry.pack(fill="x", padx=20, ipady=6)
+        entry.pack(fill="x", padx=20, ipady=3)
 
         form_fields[key] = entry
 
@@ -368,7 +352,7 @@ def show_fine_payment(shared):
         bg=CARD,
         fg=TEXT,
         font=("Segoe UI", 10, "bold")
-    ).pack(anchor="w", padx=20, pady=(12, 3))
+    ).pack(anchor="w", padx=20, pady=(5, 2))
 
     amount_entry = tk.Entry(
         left_frame,
@@ -386,7 +370,7 @@ def show_fine_payment(shared):
         bg=CARD,
         fg=TEXT,
         font=("Segoe UI", 10, "bold")
-    ).pack(anchor="w", padx=20, pady=(12, 3))
+    ).pack(anchor="w", padx=20, pady=(5, 2))
 
     method_combo = ttk.Combobox(
         left_frame,
@@ -395,7 +379,7 @@ def show_fine_payment(shared):
         font=FONT
     )
     method_combo.pack(fill="x", padx=20, ipady=4)
-    method_combo.set("Cash")
+    method_combo.set("Cash") #Default to Cash
 
     selected_fine = {"id": None}
 
@@ -614,7 +598,7 @@ def show_fine_payment(shared):
         columns=columns,
         show="headings",
         style="Fine.Treeview",
-        selectmode="browse"
+        selectmode="browse"   #-- Only allow single selection
     )
 
     headings = {
@@ -648,6 +632,7 @@ def show_fine_payment(shared):
     fine_table.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
 
+    # TAG CONFIGURATION provides visual distinction for paid and unpaid fines
     fine_table.tag_configure(
         "unpaid",
         foreground="#A34D42"
@@ -821,7 +806,7 @@ def show_fine_payment(shared):
 
         member_search_entry.delete(0, tk.END)
 
-        member_name_label.config(text="Member: -")
+        member_name_label.config(text="Member: -") #恢复
         member_fine_label.config(text="Total Fine: RM0.00")
         member_paid_label.config(text="Total Paid: RM0.00")
         member_balance_label.config(text="Outstanding: RM0.00")
@@ -1077,7 +1062,7 @@ def show_fine_payment(shared):
 
         history = load_json_file(PAYMENT_HISTORY_FILE)
 
-        history_window = tk.Toplevel(root)
+        history_window = tk.Toplevel(root) #Create a new window for payment history
         history_window.title("Payment History")
         history_window.geometry("900x480")
         history_window.configure(bg=BG)
@@ -1202,14 +1187,14 @@ def show_fine_payment(shared):
     button_frame.pack(
         fill="x",
         padx=20,
-        pady=(22, 8)
+        pady=(8, 4)
     )
 
     styled_button(
         button_frame,
         "Record Payment",
         record_payment
-    ).pack(fill="x", pady=4)
+    ).pack(fill="x", pady=2)
 
     styled_button(
         button_frame,
@@ -1217,29 +1202,7 @@ def show_fine_payment(shared):
         show_payment_history,
         bg_color=BROWN,
         hover_color="#735A38"
-    ).pack(fill="x", pady=4)
-
-    styled_button(
-        button_frame,
-        "Search Fine",
-        search_fine,
-        bg_color=SIDEBAR,
-        hover_color=PRIMARY_HOVER
-    ).pack(fill="x", pady=4)
-
-    tk.Button(
-        button_frame,
-        text="Refresh Records",
-        command=lambda: refresh_all_records(),
-        bg="#EAE6DB",
-        fg=SIDEBAR,
-        activebackground=BORDER,
-        font=("Segoe UI", 10, "bold"),
-        relief="flat",
-        bd=0,
-        pady=8,
-        cursor="hand2"
-    ).pack(fill="x", pady=4)
+    ).pack(fill="x", pady=2)
 
     tk.Button(
         button_frame,
@@ -1253,7 +1216,7 @@ def show_fine_payment(shared):
         bd=0,
         pady=8,
         cursor="hand2"
-    ).pack(fill="x", pady=4)
+    ).pack(fill="x", pady=2)
 
     def refresh_all_records():
 
