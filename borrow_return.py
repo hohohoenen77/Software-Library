@@ -296,7 +296,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
 
     lbl_list_title = tk.Label(  # Table title
         title_left,
-        text="📚  Available & Registered Books (Ordered by Category)",
+        text="📚  Available & Registered Books ",
         bg=CARD,
         fg=SIDEBAR,
         font=CARD_TITLE_FONT
