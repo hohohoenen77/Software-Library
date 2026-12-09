@@ -678,7 +678,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
     def load_all_books():  # Show all books sorted by category and ID
         """Load all books sorted by category and Book ID."""
         set_active_tab("All Books")
-        lbl_list_title.config(text="📚  Available & Registered Books (Ordered by Category)")
+        lbl_list_title.config(text="📚  Available & Registered Books")
         books = data_manager.read_books()
         sorted_books = sorted(
             books,
@@ -693,7 +693,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
     def show_borrowed_books():  # Show only books currently borrowed out, ordered by category
         """Filter and display currently borrowed books sorted by category and Book ID."""
         set_active_tab("Borrowed")
-        lbl_list_title.config(text="📖  Currently Borrowed Books (Ordered by Category)")
+        lbl_list_title.config(text="📖  Currently Borrowed Books")
         books = data_manager.read_books()
         borrowed = [
             b for b in books
