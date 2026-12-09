@@ -716,7 +716,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
     def show_return_history():  # Show past return records sorted newest first
         """Load and display return history sorted from newest to oldest."""
         set_active_tab("History")
-        lbl_list_title.config(text="🕒  Book Return History (Newest to Oldest)")
+        lbl_list_title.config(text="🕒  Book Return History ")
         history = data_manager.view_return_history()
         sorted_history = sorted(
             history,
