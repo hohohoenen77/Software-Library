@@ -771,7 +771,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
         if book is None:
             messagebox.showerror(
                 "Book ID Does Not Exist",
-                f"Book ID '{book_id}' does not exist in library_data.json.",
+                f"Book ID '{book_id}' does not exist in book system.",
                 parent=content
             )
             entry_book_id.focus()
@@ -802,7 +802,7 @@ def show_borrow_return(shared):  # Build and show the Borrow & Return page
         if member is None:
             messagebox.showerror(
                 "Member ID Does Not Exist",
-                f"Member ID '{member_id}' does not exist in member_data.json.",
+                f"Member ID '{member_id}' does not exist in member system",
                 parent=content
             )
             entry_member_id.focus()
